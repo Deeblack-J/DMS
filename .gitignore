@@ -1,0 +1,15 @@
+target/
+*.war
+*.jar
+*.class
+
+# Eclipse / STS 메타데이터
+.settings/
+.project
+.classpath
+.metadata/
+bin/
+
+# OS 생성 파일
+.DS_Store
+Thumbs.db
