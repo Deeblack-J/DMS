@@ -8,86 +8,135 @@
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>war</packaging>
 
+	<!-- ============================================================= -->
+	<!-- 1. Properties (버전 변수 및 빌드 환경 통합 관리)             -->
+	<!-- ============================================================= -->
 	<properties>
-		<!-- Java 17 컴파일러 설정 -->
+		<!-- Java 17 컴파일러 설정 (maven-compiler-plugin이 자동 인식) -->
 		<java.version>17</java.version>
 		<maven.compiler.source>17</maven.compiler.source>
 		<maven.compiler.target>17</maven.compiler.target>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		
+		<!-- Framework & Library Versions -->
 		<!-- Tomcat 9 호환 Spring Framework 5.3 최신 안정화 버전 -->
 		<spring.version>5.3.39</spring.version>
+		<spring.security.version>5.8.11</spring.security.version>
+		<mybatis.version>3.5.15</mybatis.version>
+		<mybatis.spring.version>2.1.2</mybatis.spring.version>
+		<jackson.version>2.15.4</jackson.version>
+		<commons.fileupload.version>1.5</commons.fileupload.version>
+		<commons.io.version>2.16.1</commons.io.version>
 	</properties>
 
+	<!-- ============================================================= -->
+	<!-- 2. Dependencies (의존성 라이브러리 목록)                      -->
+	<!-- ============================================================= -->
 	<dependencies>
-		<!-- Spring Web MVC -->
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-webmvc</artifactId>
-			<version>${spring.version}</version>
-		</dependency>
-
-		<!-- Spring JDBC / 트랜잭션 (차후 DB 연동용) -->
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-jdbc</artifactId>
-			<version>${spring.version}</version>
-		</dependency>
-
-		<!-- Servlet API (Tomcat 9 호환, 런타임에는 톰캣 라이브러리 사용) -->
+		<!-- 1. [Servlet & JSP API] 톰캣 9 런타임 제공 스펙 -->
 		<dependency>
 			<groupId>javax.servlet</groupId>
 			<artifactId>javax.servlet-api</artifactId>
 			<version>4.0.1</version>
 			<scope>provided</scope>
-		</dependency>
-		
-		<!-- Oracle JDBC Driver (Java 17 호환) -->
-		<dependency>
-			<groupId>com.oracle.database.jdbc</groupId>
-			<artifactId>ojdbc11</artifactId>
-			<version>23.3.0.23.09</version>
-		</dependency>
-		
-		<!-- HikariCP (고성능 커넥션 풀) -->
-		<dependency>
-			<groupId>com.zaxxer</groupId>
-			<artifactId>HikariCP</artifactId>
-			<version>5.1.0</version>
-		</dependency>
-
-		<!-- MyBatis 코어 -->
-		<dependency>
-			<groupId>org.mybatis</groupId>
-			<artifactId>mybatis</artifactId>
-			<version>3.5.15</version>
-		</dependency>
-
-		<!-- Spring과 MyBatis를 연동해주는 브릿지 라이브러리 -->
-		<dependency>
-			<groupId>org.mybatis</groupId>
-			<artifactId>mybatis-spring</artifactId>
-			<version>2.1.2</version>
-		</dependency>
-
-		<!-- BCrypt 비밀번호 암호화 라이브러리 -->
-		<dependency>
-			<groupId>org.springframework.security</groupId>
-			<artifactId>spring-security-crypto</artifactId>
-			<version>5.8.11</version>
-		</dependency>
+		</dependency>		
 		
 		<!-- JSTL (JSP 표준 태그 라이브러리) -->
 		<dependency>
 			<groupId>javax.servlet</groupId>
 			<artifactId>jstl</artifactId>
 			<version>1.2</version>
+		</dependency>	
+		
+		<!-- 2. [Spring Framework] -->
+		<!-- [Spring Core & Web MVC] core, context, beans, aop 통합 포함 -->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-webmvc</artifactId>
+			<version>${spring.version}</version>
 		</dependency>
 
+		<!-- [Spring JDBC] DataSource & Transaction (@Transactional 지원) -->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-jdbc</artifactId>
+			<version>${spring.version}</version>
+		</dependency>
+
+		<!-- [Spring Security] BCrypt 단독 암호화 모듈 (BCryptPasswordEncoder) -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-crypto</artifactId>
+			<version>${spring.security.version}</version>
+		</dependency>
+		
+		<!-- 3. [DataBase] (oracle, HikariCP, MyBatis)-->
+		<!-- [Oracle JDBC Driver] Java 17 및 최신 오라클 DB 완벽 호환 -->
+		<dependency>
+			<groupId>com.oracle.database.jdbc</groupId>
+			<artifactId>ojdbc11</artifactId>
+			<version>23.3.0.23.09</version>
+		</dependency>
+		
+		<!-- ========================================================= -->
+		<!-- [Connection Pool Option]                                  -->
+		<!-- ========================================================= -->
+		<!-- 1) Commons DBCP2 (기본 활성화: 전통 레거시 및 교육 환경 표준 / 아파치 커넥션 풀) -->
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-dbcp2</artifactId>
+			<version>2.9.0</version>
+		</dependency>
+		
+		<!-- 2) HikariCP (주석 처리: 실무 표준 고성능 커넥션 풀) - 자바 11+ 지원 5.x
+		     * 설명: Spring Boot 기본 채택 커넥션 풀로, 가볍고 오버헤드가 적어 고성능이 필요할 때 사용합니다.
+		     * 사용 방법: 위의 commons-dbcp2를 주석 처리하고 아래 주석을 해제한 뒤,
+		       root-context.xml에서 com.zaxxer.hikari.HikariDataSource 빈을 등록하세요.
+		-->
+		<!--
+		<dependency>
+			<groupId>com.zaxxer</groupId>
+			<artifactId>HikariCP</artifactId>
+			<version>5.1.0</version>
+		</dependency>
+		-->
+		
+		<!-- [MyBatis Framework] SQL 매퍼 및 스프링 연동 브릿지 -->
+		<!-- MyBatis 코어 -->
+		<dependency>
+			<groupId>org.mybatis</groupId>
+			<artifactId>mybatis</artifactId>
+			<version>${mybatis.version}</version>
+		</dependency>
+
+		<!-- Spring과 MyBatis를 연동해주는 브릿지 라이브러리 -->
+		<dependency>
+			<groupId>org.mybatis</groupId>
+			<artifactId>mybatis-spring</artifactId>
+			<version>${mybatis.spring.version}</version>
+		</dependency>
+
+		<!-- 4. Utils (JSON, File Upload)-->
+		<!-- [JSON 변환] Jackson Databind (REST API & AJAX 필수) -->
 		<!-- Jackson Databind (Spring과 jQuery 간 JSON 데이터 송수신 필수) -->
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
-			<version>2.15.2</version>
+			<version>${jackson.version}</version>
+		</dependency>
+		
+		<!-- [파일 업로드] Commons FileUpload & IO -->
+		<dependency>
+			<groupId>commons-fileupload</groupId>
+			<artifactId>commons-fileupload</artifactId>
+			<version>${commons.fileupload.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
+			<version>${commons.io.version}</version>
 		</dependency>
 		
 	</dependencies>
