@@ -19,35 +19,24 @@ inventory-system/
 ├── README.md
 ├── pom.xml
 ├── docs/
-│   ├── requirements/
+│   ├── specifications/
 │   │   ├── login-requirements.md
 │   │   └── signup-requirements.md
-│   ├── specifications/
-│   └── design/
-│       └── project-structure.md
+│   ├── design/
+│   │    └── project-structure.md
+│   └── study/
 │
 └── src/
     └── main/
         ├── java/
-        │   └── com/project/inventory/
+        │   └── com/project/
         │       ├── controller/
         │       ├── service/
-        │       │   └── impl/
-        │       ├── dao/
-        │       ├── dto/
-        │       ├── common/
-        │       │   ├── exception/
-        │       │   ├── interceptor/
-        │       │   └── util/
-        │       └── config/
+        │       ├── mapper/
+        │       └── dto/
         │
         ├── resources/
-        │   ├── mapper/
-        │   │   ├── MemberMapper.xml
-        │   │   ├── ProductMapper.xml
-        │   │   └── InventoryMapper.xml
-        │   ├── db.properties
-        │   └── mybatis-config.xml
+        │   └── mapper/
         │
         └── webapp/
             ├── resources/
@@ -55,15 +44,17 @@ inventory-system/
             │   ├── js/
             │   └── images/
             │
-            └── WEB-INF/
-                ├── spring/
-                │   ├── root-context.xml
-                │   └── servlet-context.xml
-                ├── views/
-                │   ├── member/
-                │   ├── inventory/
-                │   └── common/
-                └── web.xml
+            ├── WEB-INF/
+            │   ├── spring/
+            │   │   ├── appServlet
+            │   │   │   └── servlet-context.xml
+            │   │   └── root-context.xml
+            │   ├── views/
+            │   │   ├── auth/
+            │   │   ├── main/
+            │   │   └── common/
+            │   └── web.xml
+            └── index.jsp
 ```
 
 ## 3. 계층 구조 및 요청 처리 흐름
