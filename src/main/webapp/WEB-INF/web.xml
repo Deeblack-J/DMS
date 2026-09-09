@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app 
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
+	version="4.0">
+
+	<display-name>inventory-system</display-name>
+
+	<!-- =================================================================== -->
+	<!-- [1] 최상위(Root) WebApplicationContext 설정 (비즈니스/영속성 계층)    -->
+	<!-- =================================================================== -->
+	<!--
+		- context-param: 서블릿 컨텍스트 전역에서 공유할 파라미터를 정의합니다.
+		- contextConfigLocation: ContextLoaderListener가 구동될 때 읽어 들일 스프링 설정 파일 경로입니다.
+		- root-context.xml: 
+		  DataSource(DBCP2 커넥션 풀), SqlSessionFactory(MyBatis), 
+		  비즈니스 로직 처리용 Service, 데이터 접근용 DAO, 암호화 빈(BCryptPasswordEncoder) 등 
+		  웹(Web/Presentation) 프레임워크와 무관하게 애플리케이션 전역에서 공유해야 하는 백엔드 핵심 빈들을 등록합니다.
+	-->
+	<context-param>
+		<param-name>contextConfigLocation</param-name>
+		<param-value>/WEB-INF/spring/root-context.xml</param-value>
+	</context-param>
+
+	<!--
+		- ContextLoaderListener:
+		  서블릿 컨테이너(Tomcat) 구동 시점에 ServletContextListener 이벤트를 수신하여 실행됩니다.
+		  상단의 'contextConfigLocation'에 지정된 설정 파일을 로드하여 최상위 스프링 컨테이너(Root WebApplicationContext)를 
+		  메모리에 띄우고, 서블릿들이 종료될 때 리소스를 안전하게 릴리즈합니다.
+	-->
+	<listener>
+		<listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+	</listener>
+
+
+	<!-- =================================================================== -->
+	<!-- [2] 공통 서블릿 필터(Filter) 체인 설정                              -->
+	<!-- =================================================================== -->
+	
+	<!--
+	    [필터 체인 동작 순서]
+	
+	    서블릿 필터는 <filter-mapping>이 선언된 순서대로 적용됩니다.
+	
+	    CharacterEncodingFilter는 요청 파라미터가 읽히기 전에 UTF-8 인코딩을 적용할 수 있도록
+	    가능한 앞쪽에 배치하는 것이 좋습니다.
+	-->
+	
+	<!-- 2-1. 요청/응답 문자 인코딩 필터 -->
+	<!--
+	    - 요청과 응답의 기본 문자 인코딩을 UTF-8로 일관되게 적용합니다.
+	    - encoding: 사용할 문자 인코딩을 지정합니다.
+	    - forceEncoding=true:
+	      요청 또는 응답에 별도의 인코딩 설정이 있더라도 UTF-8을 적용하도록 합니다.
+	-->
+	<filter>
+	    <filter-name>encodingFilter</filter-name>
+	    <filter-class>
+	        org.springframework.web.filter.CharacterEncodingFilter
+	    </filter-class>
+	
+	    <init-param>
+	        <param-name>encoding</param-name>
+	        <param-value>UTF-8</param-value>
+	    </init-param>
+	
+	    <init-param>
+	        <param-name>forceEncoding</param-name>
+	        <param-value>true</param-value>
+	    </init-param>
+	</filter>
+	
+	<filter-mapping>
+	    <filter-name>encodingFilter</filter-name>
+	    <url-pattern>/*</url-pattern>
+	</filter-mapping>
+	
+	
+	<!-- 2-2. Hidden HTTP Method 지원 필터 -->
+	<!--
+	    - HTML <form>은 GET과 POST 방식만 직접 지원합니다.
+	    - POST 요청에 포함된 "_method" 파라미터를 확인하여
+	      PUT, DELETE, PATCH 등의 HTTP Method로 변환할 때 사용합니다.
+	
+	    예:
+	    <form method="post">
+	        <input type="hidden" name="_method" value="DELETE">
+	    </form>
+	
+	    - AJAX 등에서 PUT, DELETE 요청을 직접 전송하는 경우에는
+	      반드시 필요한 필터는 아닙니다.
+	-->
+	<filter>
+	    <filter-name>httpMethodFilter</filter-name>
+	    <filter-class>
+	        org.springframework.web.filter.HiddenHttpMethodFilter
+	    </filter-class>
+	</filter>
+	
+	<filter-mapping>
+	    <filter-name>httpMethodFilter</filter-name>
+	    <url-pattern>/*</url-pattern>
+	</filter-mapping>
+	
+	
+	<!-- 2-3. PUT/PATCH Form 데이터 파싱 필터 -->
+	<!--
+	    - PUT, PATCH 등의 요청에서
+	      application/x-www-form-urlencoded 형식의 Form 데이터를
+	      Spring MVC에서 request.getParameter() 또는 DTO 바인딩 방식으로
+	      사용할 수 있도록 처리합니다.
+	
+	    - Spring 5.x에서는 기존 HttpPutFormContentFilter 대신
+	      FormContentFilter 사용을 권장합니다.
+	-->
+	<filter>
+	    <filter-name>formContentFilter</filter-name>
+	    <filter-class>
+	        org.springframework.web.filter.FormContentFilter
+	    </filter-class>
+	</filter>
+	
+	<filter-mapping>
+	    <filter-name>formContentFilter</filter-name>
+	    <url-pattern>/*</url-pattern>
+	</filter-mapping>
+
+	<!-- =================================================================== -->
+	<!-- [3] 프론트 컨트롤러 (DispatcherServlet) 설정 (웹/프레젠테이션 계층)  -->
+	<!-- =================================================================== -->
+	<!--
+		- DispatcherServlet:
+		  스프링 MVC의 중심 관문(Front Controller)입니다. 클라이언트의 브라우저 요청을 1차로 가로채어 
+		  핸들러 매핑(HandlerMapping)을 통해 알맞은 @Controller로 분기하고, 결과를 뷰(JSP) 또는 JSON으로 변환하여 반환합니다.
+		- contextConfigLocation:
+		  자식 컨테이너(Servlet WebApplicationContext) 설정 파일 위치를 지정합니다.
+		  servlet-context.xml: @Controller, @RequestMapping, InternalResourceViewResolver(JSP 경로 조립), 
+		  정적 자원(CSS, JS, Images) 리소스 핸들러, MultipartResolver(파일 업로드) 등 화면/요청 처리에 특화된 빈들만 선언합니다.
+		  * 자식 컨테이너는 부모 컨테이너(Root Context)에 등록된 Service, DAO 빈을 자유롭게 참조할 수 있습니다.
+		- load-on-startup=1:
+		  서블릿은 기본적으로 '첫 사용자 요청'이 들어올 때 초기화(Lazy Loading)됩니다.
+		  이 값을 1(우선순위 최상위)로 지정하면 톰캣 구동 시점에 서블릿이 즉시 로드되고 스프링 설정을 미리 검증하므로, 
+		  첫 사용자의 페이지 로딩 지연을 방지하고 부팅 시점 오류를 즉각 파악할 수 있습니다.
+	-->
+	<servlet>
+		<servlet-name>appServlet</servlet-name>
+		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+		<init-param>
+			<param-name>contextConfigLocation</param-name>
+			<param-value>/WEB-INF/spring/appServlet/servlet-context.xml</param-value>
+		</init-param>
+		<load-on-startup>1</load-on-startup>
+	</servlet>
+
+	<!--
+	    - 서블릿 매핑 URL 패턴:
+	
+	      "/" 매핑은 다른 구체적인 Servlet 매핑에 매칭되지 않는 요청을
+	      DispatcherServlet에서 처리하도록 합니다.
+	
+	      따라서 일반적인 Controller 요청뿐 아니라 정적 리소스 요청도
+	      DispatcherServlet을 거칠 수 있습니다.
+	
+	      정적 리소스는 servlet-context.xml의 <resources> 설정을 통해
+	      ResourceHttpRequestHandler가 처리하도록 별도로 매핑합니다.
+	
+	      ※ "/*"와 "/"는 의미가 다르므로 주의해야 합니다.
+	      "/*"를 DispatcherServlet에 사용하면 JSP 처리까지 방해할 수 있으므로
+	      일반적인 Spring MVC 구조에서는 "/"를 사용합니다.
+	-->
+	<servlet-mapping>
+		<servlet-name>appServlet</servlet-name>
+		<url-pattern>/</url-pattern>
+	</servlet-mapping>
+
+
+	<!-- =================================================================== -->
+	<!-- [4] 웰컴 파일 리스트 (Welcome File List)                            -->
+	<!-- =================================================================== -->
+	<!--
+		- 사용자가 세부 URI 없이 루트 경로(예: http://localhost:8080/ 또는 Context Path)만 입력했을 때 탐색할 진입 파일 목록입니다.
+		- 과거 정적 파일이 많던 웹 서버와 달리, 스프링 MVC 환경에서는 @GetMapping("/") 컨트롤러 메서드나 
+		  기본 index.jsp 포워딩을 주로 사용하므로 실무 표준에 맞춰 불필요한 확장자 목록을 걷어내고 최적화했습니다.
+	-->
+	<welcome-file-list>
+		<welcome-file>index.jsp</welcome-file>
+		<welcome-file>index.html</welcome-file>
+	</welcome-file-list>
+
+</web-app>

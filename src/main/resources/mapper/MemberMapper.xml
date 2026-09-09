@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<!-- Namespace를 통해 JAVA 클래스와 Annotation클래스와 동기 -->
+<mapper namespace="com.project.mapper.AuthDAO">
+<!--
+자바 원본 풀 패키지명 (Full Name)	MyBatis 내장 별칭 (Alias)
+ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+java.lang.String	            string, String
+java.lang.Integer	            int, integer, Integer
+java.lang.Long	                long, Long
+java.lang.Double	            double, Double
+java.lang.Boolean	            boolean, Boolean
+java.util.Map	                map, HashMap
+java.util.List	                list, ArrayList
+java.util.Date	                date, Date
+-->	
+	<!-- 회원아이디 조회 -->
+	<select id="selectMemberById" parameterType="java.lang.String" resultType="com.project.dto.MemberDTO">
+		SELECT USER_ID		AS userid,
+			   USER_PW		AS userpw,
+			   USER_NAME	AS userName,
+			   EMAIL		AS email,
+			   CREAT_DT		AS createDt
+		FROM USER_INFO
+		WHERE USER_ID = #{userid}   
+	</select>
+	
+	<!-- 회원정보 등록 -->
+	<insert id="insertMember" parameterType="com.project.dto.MemberDTO">
+		INSERT INTO USER_INFO
+			(
+				USER_ID,
+				USER_PW,
+				USER_NAME,
+				NICKNAME,
+				EMAIL,
+				CREATE_DT
+			)
+			VALUES
+			(
+				#{userid},
+				#{userpw},
+				#{userName},
+				#{nickName},
+				#{email},
+				sysdate
+			)
+	</insert>
+	
+	<!-- 아이디 중복 조회 -->
+	<select id="idCheck" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT COUNT(*)
+		FROM USER_INFO
+		WHERE USER_ID = #{userid}
+	</select>
+</mapper>
