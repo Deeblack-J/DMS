@@ -17,4 +17,16 @@ public class AuthControl
 	{
 		return "auth/signup";
 	}
+	
+	@GetMapping("/findId")
+	public String viewFindId()
+	{
+		return "auth/findId";
+	}
+	
+	@GetMapping("/findPw")
+	public String viewFindPw()
+	{
+		return "auth/findPw";
+	}
 }

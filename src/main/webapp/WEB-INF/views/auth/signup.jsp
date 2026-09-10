@@ -90,6 +90,9 @@
 					<div class="input-item">
 						<input type="password" id="memberPw" name="memberPw" placeholder=" ">
 						<label for="memberPw">비밀번호를 입력하세요</label>
+						<button type="button" id="toggle" class="toggle">
+							<img src="${pageContext.request.contextPath}/resources/img/visible.png">
+						</button>
 						<div id="pwMsg" class="field-msg pwMsg"></div>
 					</div>
 					

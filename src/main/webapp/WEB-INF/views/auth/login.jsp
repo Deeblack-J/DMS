@@ -49,8 +49,10 @@
 			</div>
 		</form>
 	</div>
-	<div class="signup-link-group">
+	<div class="link-group">
 		<a href="${pageContext.request.contextPath}/signup" class="signup-link">가입요청</a>
+		<a href="${pageContext.request.contextPath}/findId" class="findId-link">아이디찾기</a>
+		<a href="${pageContext.request.contextPath}/findPw" class="findPw-link">비밀번호찾기</a>
 	</div>
 </div>
 </body>
