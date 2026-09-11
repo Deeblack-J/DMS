@@ -1,4 +1,4 @@
-package com.project.controller;
+package com.project.controller.auth;
 
 import org.springframework.web.bind.annotation.RestController;
 

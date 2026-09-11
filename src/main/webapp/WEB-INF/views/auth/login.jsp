@@ -23,7 +23,10 @@
 <body>
 <div class="top-container">
 	<div class="title">
-		<h1>재고관리시스템(IMS)</h1>
+		<a href="${pageContext.request.contextPath}/login" class="title-link">
+			<img src="${pageContext.request.contextPath}/resources/img/logo.png" class="title-logo">
+			<h1>재고관리시스템(IMS)</h1>
+		</a>
 		<h4>Welcome IMS</h4>
 	</div>
 	<div class="input-container">
