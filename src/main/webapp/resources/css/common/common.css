@@ -33,6 +33,14 @@ body {
     height: 64px;
     margin: 0 auto var(--space-3);
     object-fit: contain;
+     /* 확대·축소가 부드럽게 진행되도록 설정 */
+    transition: transform var(--transition-base);
+}
+
+/* 링크에 마우스를 올리거나 키보드 포커스가 오면 내부 로고 확대 */
+.title-link:hover .title-logo,
+.title-link:focus-visible .title-logo {
+    transform: scale(1.08);
 }
 
 /* Floating-label field: input must be immediately followed by label. */

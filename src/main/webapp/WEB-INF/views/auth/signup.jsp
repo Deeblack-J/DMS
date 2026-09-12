@@ -2,9 +2,10 @@
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 	<!-- CSS 공통 -->
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/common/variables.css">
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/common/reset.css">
@@ -17,6 +18,9 @@
 	<script src="${pageContext.request.contextPath}/resources/js/lib/jquery-4.0.0.js" defer></script>
 	<script>const contextPath = "${pageContext.request.contextPath}";</script>
 	<!-- JS 개별 -->
+	<script src="${pageContext.request.contextPath}/resources/js/auth/signup-step3.js" defer></script>
+	<script src="${pageContext.request.contextPath}/resources/js/auth/signup-step2.js" defer></script>
+	<script src="${pageContext.request.contextPath}/resources/js/auth/signup-step1.js" defer></script>
 	<script src="${pageContext.request.contextPath}/resources/js/auth/signup.js" defer></script>
 <title>IMS SignUp</title>
 </head>
@@ -32,7 +36,7 @@
 	<form method="post" id="signupForm" class="signupForm">
 	
 		<!-- Step 1 : 이메일 인증 (email)-->
-		<div class="signup-step step-email">
+		<div class="signup-step step-email" id="stepEmail">
 			<div class="input-email-group">
 			
 				<!-- 이메일주소 입력 -->
@@ -65,7 +69,7 @@
 			</div>
 			<div class="input-authCode-item">
 				<div class="input-item">
-					<input type="text" id="authCode" name="authCode" placeholder=" ">
+					<input type="text" id="authCode" name="authCode" placeholder=" " inputmode="numeric" maxlength="6" autocomplete="one-time-code">
 					<label for="authCode">인증 코드</label>
 					<div id="authCodeMsg" class="field-msg authCodeMsg"></div>
 				</div>
@@ -78,7 +82,7 @@
 		</div>
 		
 		<!-- Step 2 : 아이디, 비밀번호 (account) -->
-		<div class="signup-step step-account">
+		<div class="signup-step step-account" id="stepAccount">
 			<div class="input-account-group">
 				<div class="input-account-item">
 				
@@ -93,7 +97,7 @@
 					<div class="input-item">
 						<input type="password" id="memberPw" name="memberPw" placeholder=" ">
 						<label for="memberPw">비밀번호를 입력하세요</label>
-						<button type="button" id="toggle" class="toggle">
+						<button type="button" id="togglePw" class="toggle">
 							<img src="${pageContext.request.contextPath}/resources/img/visible.png">
 						</button>
 						<div id="pwMsg" class="field-msg pwMsg"></div>
@@ -103,6 +107,9 @@
 					<div class="input-item">
 						<input type="password" id="recheckPw" name="recheckPw" placeholder=" ">
 						<label for="recheckPw">비밀번호 재확인하세요</label>
+						<button type="button" id="toggleRecheckPw" class="toggle">
+							<img src="${pageContext.request.contextPath}/resources/img/visible.png">
+						</button>
 						<div id="recheckMsg" class="field-msg recheckMsg"></div>
 					</div>
 				</div>
@@ -110,7 +117,7 @@
 		</div>
 		
 		<!-- Step 3 : 이름, 휴대폰, 소속부서 (profile) -->
-		<div class="signup-step step-profile">
+		<div class="signup-step step-profile" id="stepProfile">
 			<div class="input-profile-group">
 				<div class="input-profile-item">
 					<!-- 이름 -->
@@ -122,8 +129,8 @@
 					
 					<!-- 휴대폰 -->
 					<div class="input-item">
-						<input type="text" id="memberMobile" name="memberMobile" placeholder=" ">
-						<label for="memberMobile">휴대폰번호를 입력하세요 (숫자만 입력하세요)</label>
+						<input type="tel" id="memberMobile" name="memberMobile" inputmode="numeric" autocomplete="tel-national" placeholder=" ">
+						<label for="memberMobile">휴대폰번호(숫자만)를 입력하세요</label>
 						<div id="mobileMsg" class="field-msg mobileMsg"></div>
 					</div>
 					
@@ -134,7 +141,7 @@
 						SA : Sales Administration
 					-->
 					<div class="input-item">
-						<select class="memberDept" id="memberDept" name="memberDept">
+						<select class="memberDept" id="memberDeptOpt" name="memberDept">
 							<option value="">소속부서(선택사항)</option>
 							<option value="HR">인사관리팀</option>
 							<option value="IC">재고관리팀</option>
@@ -143,6 +150,12 @@
 					</div>
 				</div>
 			</div>
+		</div>
+		<!-- 모든 step 이 공유하는 이동 버튼 -->
+		<div class="step-actions">
+			<button type="button" class="prevBtn" id="prev">이전</button>
+			<button type="button" class="nextBtn" id="next">다음</button>
+			<button type="submit" class="signupBtn" id="signup">가입 요청</button>
 		</div>
 	</form>
 </div>
