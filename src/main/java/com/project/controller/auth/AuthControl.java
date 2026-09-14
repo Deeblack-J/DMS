@@ -6,6 +6,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AuthControl
 {
+	@GetMapping("/")
+	public String index()
+	{
+		return "redirect:/login";
+	}
 	@GetMapping("/login")
 	public String viewLogin()
 	{

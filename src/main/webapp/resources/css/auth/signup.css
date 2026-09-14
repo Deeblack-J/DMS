@@ -85,8 +85,7 @@ body {
     color: var(--color-text-muted);
 }
 
-.signupForm .field-msg.error,
-.signupForm .authTimer.error {
+.signupForm .field-msg.error {
     color: var(--color-error);
 }
 
@@ -168,7 +167,7 @@ body {
     margin-top: 10px;
 }
 
-/* 버튼 높이를 입력칸에 맞추고, 타이머는 버튼 아래에 표시 */
+/* 인증 확인 버튼 높이를 입력칸에 맞춤 */
 .input-authCode-item .check-act-group {
     display: grid;
     gap: 6px;
@@ -177,15 +176,6 @@ body {
 
 .input-authCode-item .checkBtn {
     min-height: 58px;
-}
-
-.resendTimer,
-.authTimer {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    line-height: 1.5;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
 }
 
 #authCode {
@@ -353,4 +343,17 @@ body {
         align-items: stretch;
         flex-direction: column;
     }
+}
+
+/* 인증코드 발송 버튼: 전체 너비 */
+.signupForm .send-act-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.signupForm .sendBtn {
+    width: 100%;
+    min-height: 52px;
 }

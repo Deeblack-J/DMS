@@ -64,7 +64,6 @@
 				
 				<div class="send-act-group">
 					<button type="button" id="sendAuthCode" class="sendBtn">인증코드 발송</button>
-					<div id="resendTimer" class="resendTimer"></div>
 				</div>
 			</div>
 			<div class="input-authCode-item">
@@ -76,7 +75,6 @@
 				
 				<div class="check-act-group">
 					<button type="button" id="checkAuthCode" class="checkBtn">인증코드 확인</button>
-					<div id="authTimer" class="authTimer"></div>
 				</div>
 			</div>
 		</div>
