@@ -41,12 +41,18 @@ $(function(){
 		// 아이디 입력창 변화시 기존인증 초기화
 		resetAuth();
 	});
+	emailId.on("blur", function(){
+		makeTrim($(this));
+	});
 	
 	// 이메일 도메인 입력창 이벤트
 	emailDomain.on("input",function(){
 		// 도메인 입력창 변화시 기존인증 초기화
 		resetAuth();
 	});	
+	emailDomain.on("blur", function(){
+		makeTrim($(this));
+	});
 	
 	// 이메일 도메인 선택창 이벤트
 	emailDomainOpt.on("change", function(){
@@ -81,10 +87,10 @@ $(function(){
 		}
 		
 		// 이메일 검사
-		if(!valEmail) return;
+		if(!valEmail()) return;
 		
 		// 검사 통과 후 서버에 보낼 이메일
-		const email = emailId.val() + "@" + emailDomain.val();
+		const email = getEmail(emailId, emailDomain);
 		
 		// 이전 인증정보 초기화(재발송 이벤트 발생시)
 		resetAuth();
@@ -174,7 +180,7 @@ $(function(){
 		}
 		
 		// 버튼 클릭시 이메일이 코드를 발송한 이메일과 같은지 확인
-		const email = emailId.val() + "@" + emailDomain.val();
+		const email = getEmail(emailId, emailDomain);
 		if(email !== sentEmail)
 		{
 			showMsg(authCodeMsg, "error", "이메일이 변경되었습니다. 인증코드를 다시발송해주세요");
@@ -275,32 +281,30 @@ $(function(){
 		authCode.prop("disabled", true);
 		checkBtn.prop("disabled", true);
 	}
-    function showMsg(target, type, msg)
-    {
-		target.removeClass("error success info").addClass(type).text(msg);
-	}
 	// 이메일 형식 검사
 	function valEmail()
 	{
-		const email = emailId.val() + "@" + emailDomain.val();
-		if(emailId.val() === "")
+		if(isEmpty(emailId))
 		{
 			showMsg(emailMsg, "error", "이메일 아이디를 입력해주세요");
 			emailId.focus();
 			return false;
 		}
-		if(/[\s@]/.test(emailId.val()))
+		makeTrim(emailId);
+		makeTrim(emailDomain);
+		if(isVal(emailId, /[\s@]/))
 		{
 			showMsg(emailMsg, "error", "이메일 아이디에 공백이나 @를 입력할 수 없습니다 ");
 			emailId.focus();
 			return false;
 		}
-		if(emailDomain.val() === "")
+		if(isEmpty(emailDomain))
 		{
 			showMsg(emailMsg, "error", "이메일 도메인을 입력해주세요");
 			emailDomain.focus();
 			return false;
 		}
+		const email = getEmail(emailId, emailDomain);
 		if(!emailRegex.test(email))
 		{
 			showMsg(emailMsg, "error", "공백없이 올바른 이메일을 입력해주세요");
@@ -314,13 +318,13 @@ $(function(){
 	function valCode()
 	{
 		const code = authCode.val();
-		if(code === "")
+		if(isEmpty(authCode))
 		{
 			showMsg(authCodeMsg, "error", "인증코드를 입력해주세요");
 			authCode.focus();
 			return false;
 		}
-		if(codeRegex.test(code) === false)
+		if(!isVal(authCode, codeRegex))
 		{
 			showMsg(authCodeMsg, "error", "인증코드 숫자 6자리를 입력해주세요");
 			authCode.focus();
