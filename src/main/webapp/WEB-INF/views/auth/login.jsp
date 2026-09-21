@@ -10,14 +10,15 @@
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/common/variables.css">
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/common/reset.css">
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/common/common.css">
-	
-	<!-- CSS 개별 -->
-	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/auth/login.css">
-	
+
 	<!-- JS 공통 -->
 	<script src="${pageContext.request.contextPath}/resources/js/lib/jquery-4.0.0.js" defer></script>
 	<script>const contextPath = "${pageContext.request.contextPath}";</script>
 	<script src="${pageContext.request.contextPath}/resources/js/common/common.js" defer></script>
+		
+	<!-- CSS 개별 -->
+	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/auth/login.css">
+
 	<!-- JS 개별 -->
 	<script src="${pageContext.request.contextPath}/resources/js/auth/login.js" defer></script>
 <title>IMS Login</title>

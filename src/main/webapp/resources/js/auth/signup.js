@@ -1,6 +1,6 @@
 $(function(){
 	/*======================================================================
-	1. DOM 요소 캐싱(DOM Elements)
+		1. DOM 요소 캐싱(DOM Elements)
 	======================================================================*/	
 	//공통 버튼 DOM 요소
 	const prev = $("#prev");
@@ -13,13 +13,11 @@ $(function(){
 	const ipId = $("#memberId");
 	const ipName = $("#memberName");
 	
-	//step 1 : 이메일 인증
+	//step 1 : 이메일 인증 화면
 	const stepEmail = $("#stepEmail");
-	
-	//step 2
+	//step 2 : 아이디, 비밀번호 입력 화면
 	const stepAccount = $("#stepAccount");
-	
-	//step 3
+	//step 3 : 기본 프로필 입력 화면
 	const stepProfile = $("#stepProfile");
 	
 	//step 기본값
@@ -30,8 +28,72 @@ $(function(){
 	const step1 = createSignupStep1();
 	const step2 = createSignupStep2();
 	const step3 = createSignupStep3();
+	
 	/*======================================================================
-	2. Function
+		2. Events
+	======================================================================*/	
+	showStep();
+	next.on("click", function(){
+		if(currentStep === 1)
+		{
+			if(step1.valStep1() === false)
+			{
+				step1.focusInvalid();
+				return;
+			}
+			currentStep = 2;
+		}else if(currentStep === 2)
+		{
+			if(step2.valStep2() === false)
+			{
+				step2.focusInvalid();
+				return;
+			}
+			currentStep = 3;
+		}
+		showStep();
+	});
+	
+	prev.on("click", function(){
+		if(currentStep === 2) currentStep = 1;
+		else if(currentStep === 3) currentStep = 2;
+		showStep();
+	});		
+	
+	signupForm.on("submit", function(e){
+		if(currentStep !== 3)
+		{
+			e.preventDefault();
+			return;
+		}
+		if(step1.valStep1() === false)
+		{
+			e.preventDefault();
+			currentStep = 1;
+			showStep(false);
+			step1.focusInvalid();
+			return;
+		}
+		if(step2.valStep2() === false)
+		{
+			e.preventDefault();
+			currentStep = 2;
+			showStep(false);
+			step2.focusInvalid();
+			return;
+		}
+		if(step3.valStep3() === false)
+		{
+			e.preventDefault();
+			currentStep = 3;
+			showStep(false);
+			step3.focusInvalid();
+			return;
+		}
+	});
+	
+	/*======================================================================
+		3. Function
 	======================================================================*/
 	// 인자를 생략하면 첫 입력칸에 포커스합니다.
 	// false를 전달하면 화면만 표시하고, 오류 포커스는 별도로 처리합니다.	
@@ -87,67 +149,4 @@ $(function(){
 				break;
 		}
 	}	
-	
-	/*======================================================================
-	3. Events
-	======================================================================*/	
-	next.on("click", function(){
-		if(currentStep === 1)
-		{
-			if(step1.valStep1() === false)
-			{
-				step1.focusInvalid();
-				return;
-			}
-			currentStep = 2;
-		}else if(currentStep === 2)
-		{
-			if(step2.valStep2() === false)
-			{
-				step2.focusInvalid();
-				return;
-			}
-			currentStep = 3;
-		}
-		showStep();
-	});
-	
-	prev.on("click", function(){
-		if(currentStep === 2) currentStep = 1;
-		else if(currentStep === 3) currentStep = 2;
-		showStep();
-	});		
-	
-	signupForm.on("submit", function(e){
-		if(currentStep !== 3)
-		{
-			e.preventDefault();
-			return;
-		}
-		if(step1.valStep1() === false)
-		{
-			e.preventDefault()
-			currentStep = 1;
-			showStep(false);
-			step1.focusInvalid();
-			return;
-		}
-		if(step2.valStep2() === false)
-		{
-			e.preventDefault()
-			currentStep = 2;
-			showStep(false);
-			step2.focusInvalid();
-			return;
-		}
-		if(step3.valStep3() === false)
-		{
-			e.preventDefault()
-			currentStep = 3;
-			showStep(false);
-			step3.focusInvalid();
-			return;
-		}
-	});
-	showStep();
 });

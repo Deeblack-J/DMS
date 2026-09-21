@@ -2,6 +2,9 @@ package com.project.controller.auth;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import com.project.dto.auth.SignupReqDTO;
 
 @Controller
 public class AuthControl
@@ -33,5 +36,11 @@ public class AuthControl
 	public String viewFindPw()
 	{
 		return "auth/findPw";
+	}
+	
+	@PostMapping("/auth/signup")
+	public String authSignup(SignupReqDTO dto)
+	{
+		return "redirect:/login";
 	}
 }

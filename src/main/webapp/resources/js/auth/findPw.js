@@ -1,7 +1,7 @@
 $(function(){
 	/*======================================================================
-	1. DOM 요소 캐싱 및 상태
-	// 메세지 표시 시 error/success/info 클래스를 교체, 색상은 findPw.css에서 관리
+		1. DOM 요소 캐싱 및 상태
+			- 메세지 표시 시 error/success/info 클래스를 교체, 색상은 findPw.css에서 관리
 	======================================================================*/
 	// 입력값 및 도메인 select
 	const memberId = $("#memberId");
@@ -22,14 +22,12 @@ $(function(){
 	// 정규식
 	const emailRegex = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 	// 기본 형식 검사 : 공백 없이 아이디@도메인.확장자
-	const codeRegex = /^\d{6}$/;
-	// 숫자6자리	
 	
  	/* =========================================================
-	2. 필요한 값
+		2. 필요한 값
     ========================================================= */
-	let requesting = false;			// 발송 또는 확인 요청의 응답을 기다리는중	요청중(true), 요청x(false)
-	let completed = false;			// 인증 확인 후 아이디 메일 발송까지 완료	인증완료(true), 인증완료x(false)
+	let isRequesting = false;			// 발송 또는 확인 요청의 응답을 기다리는중	요청중(true), 요청x(false)
+	let isCompleted = false;			// 인증 확인 후 비밀번호 메일 발송까지 완료	인증완료(true), 인증완료x(false)
 	
 	let sentMemberId = "";			// 인증코드를 발송한 아이디
 	let sentEmail = "";				// 인증코드를 발송한 이메일
@@ -37,13 +35,18 @@ $(function(){
 	let resendAt = 0;				// 인증코드 재발송가능 시각
 	
 	/*======================================================================
-	3. 이벤트
+		3. 이벤트
 	======================================================================*/
+	// 1) 초기 포커스
+	memberId.focus();
+	resetAuth();
+	
+	// 2) id, emailId, emailDomain 입력창 blur 이벤트
 	memberId.add(emailId).add(emailDomain).on("blur", function(){
 		makeTrim($(this));
 	});
 	
-	// 아이디, 이메일아이디, 이메일 도메인 입력창 변화시 기존 인증 초기화
+	// 3) 아이디, 이메일아이디, 이메일 도메인 입력창 변화시 기존 인증 초기화
 	memberId.add(emailId).add(emailDomain).on("input", function(){
 		resetAuth();
 	});
@@ -68,10 +71,10 @@ $(function(){
 	// 인증코드 발송 버튼 이벤트
 	sendBtn.on("click", function(){
 		// 이미 서버 요청 중이라면(true) 실행하지 않음
-		if(requesting) return;
+		if(isRequesting) return;
 		
-		// 아이디를 메일로 발송까지 완료했다면 실행하지 않음
-		if(completed) return;
+		// 비밀번호 메일로 발송까지 완료했다면 실행하지 않음
+		if(isCompleted) return;
 		
 		// 재발송 가능 시각이 되지 않았다면 안내 후 종료
 		if(Date.now() < resendAt)
@@ -81,13 +84,12 @@ $(function(){
 		}
 		
 		// 아이디 검사
+		makeTrim(memberId);
 		if(!valMemberId()) return;
 		// 이메일 검사
+		makeTrim(emailId);
+		makeTrim(emailDomain);
 		if(!valEmail()) return;
-		
-		makeTrim(memberId.val());
-		makeTrim(emailId.val());
-		makeTrim(emailDomain.val());
 		
 		// 검사 통과 후 서버로 보낼 값
 		const id = memberId.val();
@@ -97,7 +99,7 @@ $(function(){
 		resetAuth();
 		
 		// 서버요청 시작
-		requesting = true;
+		isRequesting = true;
 		
 		// 요청중에는 이메일 변경과 인증코드 발송 중복 클릭을 막음
 		memberId.prop("readonly", true);
@@ -126,7 +128,7 @@ $(function(){
 					sentMemberId = id;
 					sentEmail = email;
 					
-					// 현재시각으로 부터 30초 뒤
+					// 현재시각으로 부터 30초 뒤 재발송가능
 					resendAt = Date.now() + RESEND_SEC * 1000;
 					
 					showMsg(emailMsg, "success", "인증코드를 발송했습니다 5분이내에 인증을 완료하세요");
@@ -146,7 +148,7 @@ $(function(){
 			},
 			complete : function()
 			{	// 성공 실패 여부와 관계없이 요청 종료 후 실행
-				requesting = false;
+				isRequesting = false;
 				memberId.prop("readonly", false);				
 				emailId.prop("readonly", false);
 				emailDomainOpt.prop("disabled", false);
@@ -175,10 +177,10 @@ $(function(){
 	// 인증확인 버튼 이벤트
 	checkBtn.on("click", function(){
 		// 이미 서버 요청 중이라면(true) 실행하지 않음
-		if(requesting) return;
+		if(isRequesting) return;
 		
 		// 아이디를 메일로 발송까지 완료했다면 실행하지 않음
-		if(completed) return;
+		if(isCompleted) return;
 		
 		// 인증코드를 발송했는지 확인
 		if(sentMemberId === "" || sentEmail === "")
@@ -198,14 +200,13 @@ $(function(){
 		}
 		
 		// 인증코드 입력 여부 검사
+		makeTrim(authCode);
 		if(!valCode()) return;
 		
 		// 서버 요청에 사용할 값
 		const code = authCode.val();
-		const reqMemberId = sentMemberId;
-		const reqEmail = sentEmail;
 		
-		requesting = true;
+		isRequesting = true;
 		
 		// 요청 중 아이디, 이메일과 인증코드 수정 방지
 		memberId.prop("readonly", true);
@@ -218,7 +219,7 @@ $(function(){
 		authCode.prop("disabled", true);
 		checkBtn.prop("disabled", true);
 		
-		showMsg(authCodeMsg, "info", "인증 확인 및 아이디 발송을 처리하고 있습니다");
+		showMsg(authCodeMsg, "info", "인증 확인 및 비밀번호 발송을 처리하고 있습니다");
 		
 		// 이메일과 인증코드 키값을 서버에 전송
 		$.ajax({
@@ -226,22 +227,22 @@ $(function(){
 			type : "POST",
 			data :
 				{
-					memberId : reqMemberId,
-					memberEmail : reqEmail,
+					memberId : id,
+					memberEmail : email,
 					authCode : code
 				},
 			dataType : "json",
 			timeout : 15000,
 			success : function(result)
-			{	// 코드 확인과 아이디 메일발송까지 성공(true)
+			{	// 코드 확인과 임시비밀번호 메일발송까지 성공(true)
 				if(result)
 				{
-					completed = true;
-					showMsg(authCodeMsg, "success", "이메일 주소로 아이디를 발송했습니다");
-					alert("이메일 주소로 아이디를 발송했습니다");
+					isCompleted = true;
+					showMsg(authCodeMsg, "success", "이메일 주소로 임시비밀번호를 발송했습니다");
+					alert("이메일 주소로 임시비밀번호를 발송했습니다");
 				}else
 				{
-					showMsg(authCodeMsg, "error", "인증 확인 또는 아이디 발송에 실패했습니다. 다시 시도해주세요");
+					showMsg(authCodeMsg, "error", "인증 확인 또는 비밀번호 발송에 실패했습니다. 다시 시도해주세요");
 				}
 			},
 			error : function()
@@ -251,11 +252,12 @@ $(function(){
 			complete : function()
 			{
 				// 성공 실패에 상관없이 요청 종료
-				requesting = false;
+				isRequesting = false;
 				
 				memberId.prop("readonly", false);
 				emailId.prop("readonly", false);
 				emailDomainOpt.prop("disabled", false);
+				
 				if(emailDomainOpt.val() === "")
 				{
 					emailDomain.prop("readonly", false);
@@ -264,7 +266,7 @@ $(function(){
 					emailDomain.prop("readonly", true);
 				}
 				// 완료했다면 버튼을 잠긴 상태로 유지
-				if(!completed)
+				if(!isCompleted)
 				{
 					sendBtn.prop("disabled", false);
 					authCode.prop("disabled", false);
@@ -276,12 +278,14 @@ $(function(){
 	
 	/*======================================================================
 	4. function
-	======================================================================*/	
+	======================================================================*/
+	// 1) 인증초기화	
 	function resetAuth()
 	{
-		// 1. 이전 이메일에 대한 인증정보를 지움
+		// 1. 이전 인증정보를 지움
+		sentMemberId = "";
 		sentEmail = "";
-		completed = false;
+		isCompleted = false;
 		
 		// 2. 이전에 입력한 인증코드 지움
 		authCode.val("");
@@ -298,10 +302,9 @@ $(function(){
 		authCode.prop("disabled", true);
 		checkBtn.prop("disabled", true);
 	}
-	// 아이디
+	// 2) 아이디 형식 검사
 	function valMemberId()
 	{
-		makeTrim(memberId);
 		if(memberId.val() === "")
 		{
 			showMsg(idMsg, "error", "아이디를 입력해주세요");
@@ -311,12 +314,9 @@ $(function(){
 		showMsg(idMsg, "", "");
 		return true;
 	}
-	// 이메일 형식 검사
+	// 3) 이메일 형식 검사
 	function valEmail()
 	{
-		makeTrim(emailId);
-		makeTrim(emailDomain);
-		
 		if(emailId.val() === "")
 		{
 			showMsg(emailMsg, "error", "이메일 아이디를 입력해주세요");
@@ -345,19 +345,18 @@ $(function(){
 		showMsg(emailMsg, "", "");
 		return true;
 	}	
-	// 코드 형식 검사
+	// 4) 인증코드 형식 검사
 	function valCode()
 	{
-		makeTrim(authCode);
 		if(authCode.val() === "")
 		{
 			showMsg(authCodeMsg, "error", "인증코드를 입력해주세요");
 			authCode.focus();
 			return false;
 		}
-		if(!codeRegex.test(authCode.val()))
+		if(authCode.val().length !== 6)
 		{
-			showMsg(authCodeMsg, "error", "인증코드 숫자 6자리를 입력해주세요");
+			showMsg(authCodeMsg, "error", "인증코드 6자리를 입력해주세요");
 			authCode.focus();
 			return false;
 		}

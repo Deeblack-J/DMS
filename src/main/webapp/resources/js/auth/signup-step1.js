@@ -1,444 +1,398 @@
-// signup.js의 DOM 준비 콜백에서 createSignupStep1()을 한 번 호출합니다.
-// 실행 순서: DOM/상태 준비 → 이벤트 등록 → updateUI() → 검증 함수 반환.
-// 아래 함수 선언들은 정의만 하며, 호출되기 전에는 실행되지 않습니다.
-// 상태 흐름: idle → sending → sent → verifying → verified.
-// 서버 API: sendCode(memberEmail), checkCode(memberEmail, authCode), 응답은 boolean.
-// 재발송 시각은 화면 제어용입니다. 서버에서 5분 인증 만료와 30초 재발송 제한을 검증해야 합니다.
-function createSignupStep1(){
-	/*======================================================================
-	1. DOM 요소 캐싱 및 상태
-	// 메시지 표시 시 error/success/info 클래스를 교체합니다. 색상은 signup.css에서 관리합니다.
-	======================================================================*/
-	// 입력값 및 도메인 select
- 	const ipEmailId = $("#emailId");
-	const ipEmailDomain = $("#emailDomain");
-	const ipAuthCode = $("#authCode");
-	const emailDomainOpt = $("#emailDomainOpt");
+// signup.js에서 한 번 호출
+function createSignupStep1()
+{
+    /* =========================================================
+       1. 화면 요소
+    ========================================================= */
+    // 입력칸과 선택창
+    const emailId = $("#emailId");
+    const emailDomain = $("#emailDomain");
+    const emailDomainOpt = $("#emailDomainOpt");
+    const authCode = $("#authCode");
 
-	// msg값, 표출값
-	const emailMsg = $("#emailMsg");
-	const authCodeMsg = $("#authCodeMsg");
+    // 안내 메시지
+    const emailMsg = $("#emailMsg");
+    const authCodeMsg = $("#authCodeMsg");
 
-	// button(ajax)
-	const sendAuthCode = $("#sendAuthCode");
-	const checkAuthCode = $("#checkAuthCode");
+    // 버튼
+    const sendBtn = $("#sendAuthCode");
+    const checkBtn = $("#checkAuthCode");
 
-	// 정규식
-	const emailRegex = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
-	// 기본 형식 검사 : 공백 없이 아이디@도메인.확장자
-	const codeRegex = /^\d{6}$/;
-	// 숫자6자리
+    /* =========================================================
+       2. 검사 기준과 필요한 값
+    ========================================================= */
+    // 공백 없이 아이디@도메인.확장자
+    const emailRegex = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
-	// 인증 상태: 문자열을 바꾼 뒤 updateUI()를 호출해야 화면에도 반영됩니다.
-	// idle : 인증코드 발송전, sending : 발송 요청중, sent: 발송 완료, 인증대기
-	// verifying : 인증확인중, verified : 인증완료, error : 요청 실패
-	let emailAuthStatus = "idle";
-	// 발송 성공 당시 이메일주소. 현재 입력값과 같은 이메일주소인지 확인할 때 사용합니다.
-	let authRequestedEmail = "";
-	// 인증 성공 당시 이메일주소. 인증 완료 후 이메일주소를 바꿔 가입하는 일을 막습니다.
-	let verifiedEmail = "";
-	// 최근 검증에서 이동할 입력칸, 이동할 곳이 없으면 null
-	let invalidInput = null;
-	
-	// 재발송까지 대기해야할 시간(초)
-	const RESEND_SEC = 30;
-	// 재발송 허용 시각(밀리초). 대기시간 자체가 아니라 미래의 시각입니다.
-	let resendAvailableAt = 0;
-	// 현재 유효한 작업의 버전. 이메일 수정/새 요청 때 증가합니다.
-	let requestVersion = 0;
+    let isRequesting = false; // 서버 응답을 기다리는 중인지
+    let isCompleted = false;  // 이메일 인증을 완료했는지
 
-	/*======================================================================
-	2. 입력값 읽기 및 단계 통과 검사
-	======================================================================*/
-	//다음단계로 넘어갈수 있는 지 확인
-	function valStep1()
-	{
-		invalidInput = null;
-		if(emailAuthStatus === "sending")
-		{
-			showMsg(emailMsg, "info", "인증코드를 발송 중입니다. 잠시 기다려주세요");
-	        return false;
-	    }
-	
-	    if(emailAuthStatus === "verifying")
-	    {
-			showMsg(emailMsg, "info", "인증코드를 확인 중입니다. 잠시 기다려주세요");
-	        return false;
-	    }
-		if(valEmail() === false)
-		{
-			focusInvalid();
-			return false;
-		}
-		if(emailAuthStatus === "verified" && verifiedEmail === getEmail())
-		{
-			showMsg(emailMsg, "success", "이메일 인증이 완료되었습니다");
-			return true;
-		}
-		if(emailAuthStatus === "sent" && authRequestedEmail === getEmail())
-		{
-			showMsg(emailMsg, "info", "인증코드를 입력하고 인증을 완료해주세요");
-			invalidInput = ipAuthCode;
-			return false;
-		}
-		// 미발송 또는 발송 실패 시 다음 행동인 발송 버튼으로 이동
-		showMsg(emailMsg, "info", "인증코드를 발송하여 이메일 인증을 진행해주세요");
-		invalidInput = sendAuthCode;
-		return false;
-	}
-	
-	function focusInvalid()
-	{
-		if(invalidInput !== null)
-		{
-			//요청중 비활성화되었거나 아직 숨겨져있으면 이동하지 않음
-			if(invalidInput.is(":visible") && !invalidInput.prop("disabled"))
-			{
-				invalidInput.focus();
-			}
-		}
-	}
+    let sentEmail = "";       // 인증코드를 발송한 이메일
+
+    const RESEND_SEC = 30;    // 재발송 대기시간
+    let resendAt = 0;         // 재발송 가능한 시각
+
+    let invalidInput = null; // 검사 실패 후 이동할 입력칸
+
+    /* =========================================================
+       3. 처음 화면 설정
+    ========================================================= */
+    // 첫 입력칸 선택은 signup.js의 showStep()에서 처리
+    resetAuth();
+
+    /* =========================================================
+       4. 이벤트
+    ========================================================= */
+    // 이메일 수정 시 이전 인증정보 초기화
+    emailId.add(emailDomain).on("input", function(){
+        resetAuth();
+    });
+
+    // 입력을 마치면 양끝 공백 제거
+    emailId.add(emailDomain).on("blur", function(){
+        makeTrim($(this));
+    });
+
+    // 이메일 도메인 선택
+    emailDomainOpt.on("change", function(){
+        const selectedDomain = emailDomainOpt.val();
+
+        emailDomain.val(selectedDomain);
+        resetAuth();
+
+        if(selectedDomain === "")
+        {
+            emailDomain.focus();
+        }
+    });
+
+    // 인증코드 발송
+    sendBtn.on("click", function(){
+        if(isRequesting) return;
+        if(isCompleted) return;
+
+        if(Date.now() < resendAt)
+        {
+            showMsg(emailMsg, "info", "재발송은 마지막 발송 후 30초가 지나면 가능합니다");
+            return;
+        }
+
+        if(!valEmail())
+        {
+            focusInvalid();
+            return;
+        }
+
+        const email = getEmail(emailId, emailDomain);
+
+        // 재발송 시 이전 인증정보도 초기화
+        resetAuth();
+
+        isRequesting = true;
+        updateUI();
+
+        showMsg(emailMsg, "info", "인증코드를 발송하고 있습니다");
+
+        $.ajax({
+            url : contextPath + "/auth/email/sendCode",
+            type : "POST",
+            data :
+            	{
+                	memberEmail : email
+            	},
+            dataType : "json",
+            timeout : 15000,
+            success : function(result)
+            {
+                // 요청 당시 이메일과 현재 이메일이 같은지 확인
+                if(getEmail(emailId, emailDomain) !== email)
+                {
+                    resetAuth();
+                    showMsg(emailMsg, "error", "이메일이 변경되었습니다. 인증코드를 다시 발송해주세요");
+                    return;
+                }
+                if(result === true)
+                {
+                    sentEmail = email;
+                    resendAt = Date.now() + RESEND_SEC * 1000;
+                    showMsg(emailMsg, "success", "인증코드를 발송했습니다. 5분 이내에 인증을 완료해주세요");
+                }else
+                {
+                    showMsg(emailMsg, "error", "인증코드 발송에 실패했습니다");
+                }
+            },
+            error : function()
+            {
+                showMsg(emailMsg, "error", "발송 결과를 확인하지 못했습니다. 잠시 후 다시 시도해주세요");
+            },
+            complete : function()
+            {
+                isRequesting = false;
+                updateUI();
+
+                // 발송에 성공했다면 입력칸을 연 뒤 이동
+                if(sentEmail !== "")
+                {
+                    authCode.focus();
+                }
+            }
+        });
+    });
+
+    // 인증코드 수정 시 이전 안내 제거
+    authCode.on("input", function(){
+        showMsg(authCodeMsg, "", "");
+    });
+
+    authCode.on("blur", function(){
+        makeTrim(authCode);
+    });
+
+    // 인증코드 확인
+    checkBtn.on("click", function(){
+        if(isRequesting) return;
+        if(isCompleted) return;
+
+        if(sentEmail === "")
+        {
+            showMsg(authCodeMsg, "error", "먼저 인증코드를 발송해주세요");
+            return;
+        }
+
+        const email = getEmail(emailId, emailDomain);
+
+        if(email !== sentEmail)
+        {
+            resetAuth();
+            showMsg(emailMsg, "error", "이메일이 변경되었습니다. 인증코드를 다시 발송해주세요");
+            return;
+        }
+
+        if(!valCode())
+        {
+            focusInvalid();
+            return;
+        }
+
+        const code = authCode.val();
+
+        isRequesting = true;
+        updateUI();
+
+        showMsg(authCodeMsg, "info", "인증코드를 확인하고 있습니다");
+
+        $.ajax({
+            url : contextPath + "/auth/email/checkCode",
+            type : "POST",
+            data :
+            	{
+	                memberEmail : email,
+	                authCode : code
+           		},
+            dataType : "json",
+            timeout : 15000,
+            success : function(result)
+            {
+                // 현재 입력값과 저장된 발송정보를 함께 확인
+                if(getEmail(emailId, emailDomain) !== email || sentEmail !== email)
+                {
+                    resetAuth();
+                    showMsg(emailMsg, "error", "이메일이 변경되었습니다. 다시 인증해주세요");
+                    return;
+                }
+
+                if(result === true)
+                {
+                    isCompleted = true;
+
+                    showMsg(emailMsg, "success", "이메일 인증이 완료되었습니다");
+                    showMsg(authCodeMsg, "info", "다음 버튼을 눌러 진행해주세요");
+                }else
+                {
+                    showMsg(authCodeMsg, "error", "인증코드가 일치하지 않거나 만료되었습니다. 확인 후 다시 시도해주세요");
+                }
+            },
+            error : function()
+            {
+                showMsg(authCodeMsg, "error", "인증 결과를 확인하지 못했습니다. 다시 시도해주세요");
+            },
+            complete : function()
+            {
+                isRequesting = false;
+                updateUI();
+            }
+        });
+    });
+
+    /* =========================================================
+       5. 함수
+    ========================================================= */
+    // 이전 인증정보 초기화
+    function resetAuth()
+    {
+        sentEmail = "";
+        isCompleted = false;
+        invalidInput = null;
+
+        authCode.val("");
+
+        showMsg(emailMsg, "", "");
+        showMsg(authCodeMsg, "", "");
+
+        // 재발송 대기시간은 유지
+        // 진행 중인 요청도 끝날 때까지 유지
+        updateUI();
+    }
+
+    // 현재 상태에 맞게 입력칸과 버튼 설정
+    function updateUI()
+    {
+        // 이메일은 요청 중에만 수정 불가
+        emailId.prop("readonly", isRequesting);
+        emailDomainOpt.prop("disabled", isRequesting);
+
+        if(isRequesting || emailDomainOpt.val() !== "")
+        {
+            emailDomain.prop("readonly", true);
+        }else
+        {
+            emailDomain.prop("readonly", false);
+        }
+
+        // 요청 중이거나 인증 완료 상태라면 발송 불가
+        sendBtn.prop("disabled", isRequesting || isCompleted);
+
+        // 요청 중, 인증 완료, 발송 전에는 코드 입력과 확인 불가
+        if(isRequesting || isCompleted || sentEmail === "")
+        {
+            authCode.prop("disabled", true);
+            checkBtn.prop("disabled", true);
+        }else
+        {
+            authCode.prop("disabled", false);
+            checkBtn.prop("disabled", false);
+        }
+    }
 
     // 이메일 형식 검사
     function valEmail()
     {
-		invalidInput = null;
-		if(isEmpty(ipEmailId))
-		{
-			showMsg(emailMsg, "error", "이메일 아이디를 입력해주세요");
-			invalidInput = ipEmailId;
-			return false;
-		}
-		if(/[\s@]/.test(ipEmailId.val()))
-		{
-			showMsg(emailMsg, "error", "이메일 아이디에 공백이나 @를 입력할 수 없습니다");
-			invalidInput = ipEmailId;
-			return false;
-		}
-		if(isEmpty(ipEmailDomain))
-		{
-			showMsg(emailMsg, "error", "이메일 도메인을 입력해주세요");
-			invalidInput = ipEmailDomain;
-			return false;
-		}
-		if(!emailRegex.test(getEmail()))
-		{
-			showMsg(emailMsg, "error", "공백없이 올바른 이메일을 입력해주세요");
-			invalidInput = ipEmailDomain;
-			return false;
-		}
-		showMsg(emailMsg, "", "");
-		return true;
-	}
+        invalidInput = null;
 
-	/*======================================================================
-	3. 현재 상태를 화면에 반영
-	======================================================================*/
-	// 바깥 함수의 emailAuthStatus를 직접 읽으므로 인자가 필요 없습니다.
-	// 이 함수는 상태를 변경하지 않고 입력칸과 버튼에 현재 상태를 반영합니다.
-	function updateUI()
-	{
-		//공통 기본값 -> 이메일 수정 가능
-		ipEmailId.prop("readonly", false);
-		emailDomainOpt.prop("disabled", false);
-		if(emailDomainOpt.val() === "")
-		{
-			ipEmailDomain.prop("readonly", false);
-		}else
-		{
-			ipEmailDomain.prop("readonly", true);
-		}
+        makeTrim(emailId);
+        makeTrim(emailDomain);
 
-		//emailAuthStatus 별 분기 처리
-		switch(emailAuthStatus)
-		{
-			case "sending" :
-			case "verifying" :
-				//요청 중 : 이메일 수정 및 버튼 사용 차단
-				//이메일 아이디 입력창, 도메인 입력창, 도메인 선택창 비활성화
-				ipEmailId.prop("readonly", true);
-				ipEmailDomain.prop("readonly",true);
-				emailDomainOpt.prop("disabled", true);
-				// 인증코드 발송, 인증코드 입력창, 인증코드 확인 비활성화
-				sendAuthCode.prop("disabled", true);
-				ipAuthCode.prop("disabled", true);
-				checkAuthCode.prop("disabled", true);
-				break;
+        if(emailId.val() === "")
+        {
+            showMsg(emailMsg, "error", "이메일 아이디를 입력해주세요");
+            invalidInput = emailId;
+            return false;
+        }
 
-			case "sent" :
-				//발송 완료 : 코드 입력 및 확인 가능
+        if(/[\s@]/.test(emailId.val()))
+        {
+            showMsg(emailMsg, "error", "이메일 아이디에 공백이나 @를 입력할 수 없습니다");
+            invalidInput = emailId;
+            return false;
+        }
 
-				// 재발송 대기 중에도 클릭할 수 있으며, 클릭 이벤트에서 안내합니다.
-				sendAuthCode.prop("disabled", false);
+        if(emailDomain.val() === "")
+        {
+            showMsg(emailMsg, "error", "이메일 도메인을 입력해주세요");
+            invalidInput = emailDomain;
+            return false;
+        }
 
-				//인증코드 발송 입력창 활성화
-				ipAuthCode.prop("disabled", false);
-				//인증코드 확인 버튼 활성화
-				checkAuthCode.prop("disabled", false);
-				break;
+        const email = getEmail(emailId, emailDomain);
 
-			case "verified" :
-				//인증 완료 : 발송 및 코드 확인 차단
-				//이메일은 수정 가능하며, 수정시 resetAuth() 실행
+        if(!emailRegex.test(email))
+        {
+            showMsg(emailMsg, "error", "공백 없이 올바른 이메일을 입력해주세요");
+            invalidInput = emailDomain;
+            return false;
+        }
 
-				// 인증코드 발송, 인증코드 입력창, 인증코드 확인 비활성화
-				sendAuthCode.prop("disabled", true);
-				ipAuthCode.prop("disabled", true);
-				checkAuthCode.prop("disabled", true);
-				break;
+        showMsg(emailMsg, "", "");
+        return true;
+    }
 
-			case "idle" :
-			case "error" :
-			default :
-				//인증 전, 오류 : 발송부터 다시 진행
+    // 인증코드 입력 여부와 길이 검사
+    function valCode()
+    {
+        invalidInput = null;
+        makeTrim(authCode);
 
-				// 발송 버튼은 활성화하고, 코드 입력 및 확인은 비활성화합니다.
-				sendAuthCode.prop("disabled", false);
-				ipAuthCode.prop("disabled", true);
-				checkAuthCode.prop("disabled", true);
-				break;
-		}
-	}
+        const code = authCode.val();
 
-	/*======================================================================
-	4. 인증 정보 초기화
-	======================================================================*/
-	// 이메일 수정 또는 새 발송 전에 이전 인증을 정리합니다.
-	// 이메일 입력값은 유지합니다. 재발송 실패 시 이전 인증을 복구하지 않는 방식입니다.
-	// 서버 요청 자체를 취소하거나 서버의 인증 정보를 삭제하는 함수는 아닙니다.
-	function resetAuth(){
-		requestVersion++;
+        if(code === "")
+        {
+            showMsg(authCodeMsg, "error", "인증코드를 입력해주세요");
+            invalidInput = authCode;
+            return false;
+        }
 
-		emailAuthStatus = "idle";
-		authRequestedEmail = "";
-		verifiedEmail = "";
-		// 이메일을 변경해도 재발송 대기시간은 유지합니다.
+        if(code.length !== 6)
+        {
+            showMsg(authCodeMsg, "error", "인증코드 6자리를 입력해주세요");
+            invalidInput = authCode;
+            return false;
+        }
 
-		ipAuthCode.val("");
-		showMsg(emailMsg, "", "");
-		showMsg(authCodeMsg, "", "");
+        showMsg(authCodeMsg, "", "");
+        return true;
+    }
 
-		updateUI();
-	}
+    // 다음 단계로 이동하거나 가입할 수 있는지 검사
+    function valStep1()
+    {
+        invalidInput = null;
 
-	/*======================================================================
-	5. 이벤트: 이메일 수정 → 코드 발송 → 코드 확인
-	======================================================================*/
-	//이메일 도메인 선택창 이벤트
-	emailDomainOpt.on("change", function(){
-		const selectedDomain = emailDomainOpt.val();
-		ipEmailDomain.val(selectedDomain);
-		if(selectedDomain === "")
-		{
-			ipEmailDomain.focus();
-		}
+        if(isRequesting)
+        {
+            showMsg(emailMsg, "info", "이메일 인증을 처리하고 있습니다. 잠시 기다려주세요");
+            return false;
+        }
 
-		//도메인 선택창 변화시 기존인증 초기화
-		resetAuth();
-	});
+        if(!valEmail()) return false;
 
-	//이메일 입력창 input 이벤트
-	ipEmailId.on("input",function(){
-		//이메일아이디 입력창 input 발생시 기존인증 초기화
-		resetAuth();
-	});
-	ipEmailId.on("blur", function(){
-		makeTrim(ipEmailId);
-	});
-	
-	//이메일 도메인 입력창 input 이벤트
-	ipEmailDomain.on("input",function(){
-		//이메일도메인 입력창 input 발생시 기존인증 초기화
-		resetAuth();
-	});
-	ipEmailDomain.on("blur", function(){
-		makeTrim(ipEmailDomain);
-	});
-	
-	ipAuthCode.on("blur", function(){
-		makeTrim(ipAuthCode);
-	});
-	//인증코드 발송 버튼 클릭 이벤트
-	sendAuthCode.on("click",function(){
-		if(emailAuthStatus === "sending" || emailAuthStatus === "verifying" || emailAuthStatus === "verified") return;
+        const email = getEmail(emailId, emailDomain);
 
-		// 마지막 발송 성공 후 30초가 지나기 전에는 요청 대신 안내만 표시합니다.
-		if(Date.now() < resendAvailableAt)
-		{
-			showMsg(emailMsg, "info", "재발송은 마지막 발송 후 30초가 지나면 가능합니다.");
-			return;
-		}
+        // 발송했던 이메일이 달라졌다면 이전 인증 해제
+        if(sentEmail !== "" && email !== sentEmail)
+        {
+            resetAuth();
+        }
 
-		if(valEmail() === false)
-		{
-			focusInvalid();
-			return;
-		}
+        if(isCompleted && sentEmail === email)
+        {
+            showMsg(emailMsg, "success", "이메일 인증이 완료되었습니다");
+            return true;
+        }
 
-		//30초 지난 후 재발송 클릭시, 이전 발송건에 한한 정보 정리
-		// 번호는 이메일 입력 때도 증가하므로 첫 발송 번호가 반드시 1인 것은 아닙니다.
-		resetAuth();
+        if(sentEmail === "")
+        {
+            showMsg(emailMsg, "info", "인증코드를 발송하여 이메일 인증을 진행해주세요");
+            invalidInput = sendBtn;
+        }else
+        {
+            showMsg(authCodeMsg, "info", "인증코드를 입력하고 인증을 완료해주세요");
+            invalidInput = authCode;
+        }
 
-		const reqEmail = getEmail();
-		// 요청 시작 시점의 번호를 복사합니다. 이후 requestVersion이 바뀌어도 thisReq는 그대로입니다.
-		const thisReq = requestVersion;
+        return false;
+    }
 
-		// 새 발송 과정 시작
-		emailAuthStatus = "sending";
-		showMsg(emailMsg, "info", "인증코드를 발송하고 있습니다");
-		updateUI();
+    // 검사에 실패한 입력칸이나 버튼으로 이동
+    function focusInvalid()
+    {
+        if(invalidInput === null) return;
 
-		$.ajax({
-			url : contextPath + "/auth/email/sendCode",
-			type : "POST",
-			data :
-				{
-					memberEmail : reqEmail
-				},
-			dataType : "json",
-			timeout : 15000, // 응답 대기 제한 15초. 인증 유효시간 5분은 서버에서 검사합니다.
-			// HTTP/JSON 응답 수신 성공입니다. 실제 업무 성공 여부는 result === true로 확인합니다.
-			success : function(result)
-			{
-				// 현재 버전과 다르면 이미 무효화된 요청입니다. 늦은 응답으로 화면을 덮어쓰지 않습니다.
-				if(thisReq !== requestVersion) return;
+        if(invalidInput.is(":visible") && !invalidInput.prop("disabled"))
+        {
+            invalidInput.focus();
+        }
+    }
 
-				if(getEmail() !== reqEmail)
-				{
-					resetAuth();
-					showMsg(emailMsg, "error", "이메일이 변경되었습니다. 다시 발송해주세요");
-					return;
-				}
-
-				if(result === true)
-				{
-					emailAuthStatus = "sent";
-					authRequestedEmail = reqEmail;
-					resendAvailableAt = Date.now() + RESEND_SEC * 1000;
-					showMsg(emailMsg, "success", "인증코드를 발송했습니다. 5분 이내에 입력하고 인증코드 확인을 눌러주세요.");
-					updateUI();
-					ipAuthCode.focus();
-				}else
-				{
-					emailAuthStatus = "error";
-					showMsg(emailMsg, "error", "인증코드를 발송하지 못했습니다")
-				}
-			},
-			error : function()
-			{
-				if(thisReq !== requestVersion) return;
-				emailAuthStatus = "error";
-				showMsg(emailMsg, "error", "발송요청에 실패했습니다. 다시 시도해주세요");
-			},
-			// 성공/실패 후 공통 처리. 무효화된 요청이면 여기서도 아무 작업을 하지 않습니다.
-			complete : function()
-			{
-				if(thisReq !== requestVersion) return;
-				updateUI();
-			}
-		});
-	});
-
-	checkAuthCode.on("click", function(){
-		// 확인 중 중복 클릭 방지
-		if(emailAuthStatus === "verifying") return;
-
-		// 인증코드 발송 전 인증코드 확인 클릭시
-		if(emailAuthStatus !== "sent" || authRequestedEmail !== getEmail())
-		{
-			showMsg(authCodeMsg, "error", "먼저 인증코드를 발송해주세요");
-			return;
-		}
-
-		// 빈 입력 안내를 먼저 하고, 그다음 숫자 6자리 형식을 확인합니다.
-		if(ipAuthCode.val().trim() === "")
-		{
-			showMsg(authCodeMsg, "error", "인증코드를 입력해주세요");
-			ipAuthCode.focus();
-			return;
-		}
-		const code = ipAuthCode.val();
-		if(!codeRegex.test(code))
-		{
-			showMsg(authCodeMsg, "error", "인증코드 숫자 6자리를 입력해주세요");
-			ipAuthCode.focus();
-			return;
-		}
-
-		const reqEmail = authRequestedEmail;
-		// 현재 번호를 먼저 1 증가시키고, 증가한 값을 이번 요청에 저장합니다.
-		const thisReq = ++requestVersion;
-
-		emailAuthStatus = "verifying";
-		showMsg(authCodeMsg, "info", "인증코드를 확인하고 있습니다");
-		updateUI();
-
-		$.ajax({
-			url : contextPath + "/auth/email/checkCode",
-			type : "POST",
-			data :
-				{
-					memberEmail : reqEmail,
-					authCode : code
-				},
-			dataType : "json",
-			timeout : 15000, // 응답 대기 제한 15초. 인증 유효시간 5분은 서버에서 검사합니다.
-			// HTTP/JSON 응답 수신 성공입니다. 실제 업무 성공 여부는 result === true로 확인합니다.
-			success : function(result)
-			{
-				//이메일 변경으로 무효화된 응답은 무시
-				if(thisReq !== requestVersion) return;
-
-				if(getEmail() !== reqEmail)
-				{
-					resetAuth();
-					showMsg(emailMsg, "error", "이메일이 변경되었습니다. 다시 인증해주세요");
-					return;
-				}
-
-				if(result === true)
-				{
-					emailAuthStatus = "verified";
-					verifiedEmail = reqEmail;
-					showMsg(emailMsg, "success", "이메일 인증이 완료되었습니다");
-					showMsg(authCodeMsg, "info", "다음 버튼을 눌러 진행해주세요");
-				}else
-				{
-					//코드 불일치와 만료는 boolean 응답으로 구분할 수 없어 함께 안내합니다.
-					emailAuthStatus = "sent";
-					showMsg(authCodeMsg, "error", "인증코드가 일치하지 않거나 만료되었습니다. 코드를 확인하거나 다시 발송해주세요.");
-				}
-			},
-			error : function()
-			{
-				if(thisReq !== requestVersion)
-				{
-					return;
-				}
-
-				// 통신 실패가 기존코드 만료를 뜻하는것 은 아님
-				emailAuthStatus = "sent";
-				showMsg(authCodeMsg, "error", "확인 요청에 실패했습니다. 다시 시도해주세요");
-			},
-			// 성공/실패 후 공통 처리. 무효화된 요청이면 여기서도 아무 작업을 하지 않습니다.
-			complete : function()
-			{
-				if(thisReq !== requestVersion)
-				{
-					return;
-				}
-				updateUI();
-			}
-
-		});
-	});
-
-    /*======================================================================
-    6. 최초 화면 설정 및 외부에 공개할 함수
-    ======================================================================*/
-    updateUI();
-
-    // 함수 자체를 객체에 담아 공개합니다. signup.js에서는 step1.valStep1()로 호출합니다.
-    // return과 여는 중괄호는 같은 줄에 둡니다.
-    return { valStep1 : valStep1, focusInvalid : focusInvalid };
+    // signup.js에서 사용할 함수
+    return { valStep1 : valStep1, focusInvalid : focusInvalid};
 }
