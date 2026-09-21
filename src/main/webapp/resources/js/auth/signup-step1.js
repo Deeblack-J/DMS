@@ -56,13 +56,13 @@ function createSignupStep1(){
 		invalidInput = null;
 		if(emailAuthStatus === "sending")
 		{
-	        emailMsg.removeClass("error success info").addClass("info").text("인증코드를 발송 중입니다. 잠시 기다려주세요");
+			showMsg(emailMsg, "info", "인증코드를 발송 중입니다. 잠시 기다려주세요");
 	        return false;
 	    }
 	
 	    if(emailAuthStatus === "verifying")
 	    {
-	        emailMsg.removeClass("error success info").addClass("info").text("인증코드를 확인 중입니다. 잠시 기다려주세요");
+			showMsg(emailMsg, "info", "인증코드를 확인 중입니다. 잠시 기다려주세요");
 	        return false;
 	    }
 		if(valEmail() === false)
@@ -72,20 +72,21 @@ function createSignupStep1(){
 		}
 		if(emailAuthStatus === "verified" && verifiedEmail === getEmail())
 		{
-			emailMsg.removeClass("error success info").addClass("success").text("이메일 인증이 완료되었습니다");
+			showMsg(emailMsg, "success", "이메일 인증이 완료되었습니다");
 			return true;
 		}
 		if(emailAuthStatus === "sent" && authRequestedEmail === getEmail())
 		{
-			emailMsg.removeClass("error success info").addClass("info").text("인증코드를 입력하고 인증을 완료해주세요");
+			showMsg(emailMsg, "info", "인증코드를 입력하고 인증을 완료해주세요");
 			invalidInput = ipAuthCode;
 			return false;
 		}
 		// 미발송 또는 발송 실패 시 다음 행동인 발송 버튼으로 이동
-		emailMsg.removeClass("error success info").addClass("info").text("인증코드를 발송하여 이메일 인증을 진행해주세요");
+		showMsg(emailMsg, "info", "인증코드를 발송하여 이메일 인증을 진행해주세요");
 		invalidInput = sendAuthCode;
 		return false;
 	}
+	
 	function focusInvalid()
 	{
 		if(invalidInput !== null)
@@ -97,38 +98,36 @@ function createSignupStep1(){
 			}
 		}
 	}
-	// 이메일주소
-    function getEmail(){ return ipEmailId.val() + "@" + ipEmailDomain.val(); }
 
     // 이메일 형식 검사
     function valEmail()
     {
 		invalidInput = null;
-		if(ipEmailId.val() === "")
+		if(isEmpty(ipEmailId))
 		{
-			emailMsg.removeClass("error success info").addClass("error").text("이메일 아이디를 입력해주세요");
+			showMsg(emailMsg, "error", "이메일 아이디를 입력해주세요");
 			invalidInput = ipEmailId;
 			return false;
 		}
 		if(/[\s@]/.test(ipEmailId.val()))
 		{
-			emailMsg.removeClass("error success info").addClass("error").text("이메일 아이디에 공백이나 @를 입력할 수 없습니다");
+			showMsg(emailMsg, "error", "이메일 아이디에 공백이나 @를 입력할 수 없습니다");
 			invalidInput = ipEmailId;
 			return false;
 		}
-		if(ipEmailDomain.val() === "")
+		if(isEmpty(ipEmailDomain))
 		{
-			emailMsg.removeClass("error success info").addClass("error").text("이메일 도메인을 입력해주세요");
+			showMsg(emailMsg, "error", "이메일 도메인을 입력해주세요");
 			invalidInput = ipEmailDomain;
 			return false;
 		}
 		if(!emailRegex.test(getEmail()))
 		{
-			emailMsg.removeClass("error success info").addClass("error").text("공백없이 올바른 이메일을 입력해주세요");
+			showMsg(emailMsg, "error", "공백없이 올바른 이메일을 입력해주세요");
 			invalidInput = ipEmailDomain;
 			return false;
 		}
-		emailMsg.removeClass("error success info").text("");
+		showMsg(emailMsg, "", "");
 		return true;
 	}
 
@@ -216,8 +215,8 @@ function createSignupStep1(){
 		// 이메일을 변경해도 재발송 대기시간은 유지합니다.
 
 		ipAuthCode.val("");
-		emailMsg.removeClass("error success info").text("");
-		authCodeMsg.removeClass("error success info").text("");
+		showMsg(emailMsg, "", "");
+		showMsg(authCodeMsg, "", "");
 
 		updateUI();
 	}
@@ -243,13 +242,22 @@ function createSignupStep1(){
 		//이메일아이디 입력창 input 발생시 기존인증 초기화
 		resetAuth();
 	});
+	ipEmailId.on("blur", function(){
+		makeTrim(ipEmailId);
+	});
 	
 	//이메일 도메인 입력창 input 이벤트
 	ipEmailDomain.on("input",function(){
 		//이메일도메인 입력창 input 발생시 기존인증 초기화
 		resetAuth();
 	});
+	ipEmailDomain.on("blur", function(){
+		makeTrim(ipEmailDomain);
+	});
 	
+	ipAuthCode.on("blur", function(){
+		makeTrim(ipAuthCode);
+	});
 	//인증코드 발송 버튼 클릭 이벤트
 	sendAuthCode.on("click",function(){
 		if(emailAuthStatus === "sending" || emailAuthStatus === "verifying" || emailAuthStatus === "verified") return;
@@ -257,7 +265,7 @@ function createSignupStep1(){
 		// 마지막 발송 성공 후 30초가 지나기 전에는 요청 대신 안내만 표시합니다.
 		if(Date.now() < resendAvailableAt)
 		{
-			emailMsg.removeClass("error success info").addClass("info").text("재발송은 마지막 발송 후 30초가 지나면 가능합니다.");
+			showMsg(emailMsg, "info", "재발송은 마지막 발송 후 30초가 지나면 가능합니다.");
 			return;
 		}
 
@@ -277,7 +285,7 @@ function createSignupStep1(){
 
 		// 새 발송 과정 시작
 		emailAuthStatus = "sending";
-		emailMsg.removeClass("error success info").addClass("info").text("인증코드를 발송하고 있습니다");
+		showMsg(emailMsg, "info", "인증코드를 발송하고 있습니다");
 		updateUI();
 
 		$.ajax({
@@ -298,7 +306,7 @@ function createSignupStep1(){
 				if(getEmail() !== reqEmail)
 				{
 					resetAuth();
-					emailMsg.removeClass("error success info").addClass("error").text("이메일이 변경되었습니다. 다시 발송해주세요");
+					showMsg(emailMsg, "error", "이메일이 변경되었습니다. 다시 발송해주세요");
 					return;
 				}
 
@@ -307,20 +315,20 @@ function createSignupStep1(){
 					emailAuthStatus = "sent";
 					authRequestedEmail = reqEmail;
 					resendAvailableAt = Date.now() + RESEND_SEC * 1000;
-					emailMsg.removeClass("error success info").addClass("success").text("인증코드를 발송했습니다. 5분 이내에 입력하고 인증코드 확인을 눌러주세요.");
+					showMsg(emailMsg, "success", "인증코드를 발송했습니다. 5분 이내에 입력하고 인증코드 확인을 눌러주세요.");
 					updateUI();
 					ipAuthCode.focus();
 				}else
 				{
 					emailAuthStatus = "error";
-					emailMsg.removeClass("error success info").addClass("error").text("인증코드를 발송하지 못했습니다");
+					showMsg(emailMsg, "error", "인증코드를 발송하지 못했습니다")
 				}
 			},
 			error : function()
 			{
 				if(thisReq !== requestVersion) return;
 				emailAuthStatus = "error";
-				emailMsg.removeClass("error success info").addClass("error").text("발송요청에 실패했습니다. 다시 시도해주세요");
+				showMsg(emailMsg, "error", "발송요청에 실패했습니다. 다시 시도해주세요");
 			},
 			// 성공/실패 후 공통 처리. 무효화된 요청이면 여기서도 아무 작업을 하지 않습니다.
 			complete : function()
@@ -338,21 +346,21 @@ function createSignupStep1(){
 		// 인증코드 발송 전 인증코드 확인 클릭시
 		if(emailAuthStatus !== "sent" || authRequestedEmail !== getEmail())
 		{
-			authCodeMsg.removeClass("error success info").addClass("error").text("먼저 인증코드를 발송해주세요");
+			showMsg(authCodeMsg, "error", "먼저 인증코드를 발송해주세요");
 			return;
 		}
 
 		// 빈 입력 안내를 먼저 하고, 그다음 숫자 6자리 형식을 확인합니다.
 		if(ipAuthCode.val().trim() === "")
 		{
-			authCodeMsg.removeClass("error success info").addClass("error").text("인증코드를 입력해주세요");
+			showMsg(authCodeMsg, "error", "인증코드를 입력해주세요");
 			ipAuthCode.focus();
 			return;
 		}
 		const code = ipAuthCode.val();
 		if(!codeRegex.test(code))
 		{
-			authCodeMsg.removeClass("error success info").addClass("error").text("인증코드 숫자 6자리를 입력해주세요");
+			showMsg(authCodeMsg, "error", "인증코드 숫자 6자리를 입력해주세요");
 			ipAuthCode.focus();
 			return;
 		}
@@ -362,7 +370,7 @@ function createSignupStep1(){
 		const thisReq = ++requestVersion;
 
 		emailAuthStatus = "verifying";
-		authCodeMsg.removeClass("error success info").addClass("info").text("인증코드를 확인하고 있습니다");
+		showMsg(authCodeMsg, "info", "인증코드를 확인하고 있습니다");
 		updateUI();
 
 		$.ajax({
@@ -384,7 +392,7 @@ function createSignupStep1(){
 				if(getEmail() !== reqEmail)
 				{
 					resetAuth();
-					emailMsg.removeClass("error success info").addClass("error").text("이메일이 변경되었습니다. 다시 인증해주세요");
+					showMsg(emailMsg, "error", "이메일이 변경되었습니다. 다시 인증해주세요");
 					return;
 				}
 
@@ -392,13 +400,13 @@ function createSignupStep1(){
 				{
 					emailAuthStatus = "verified";
 					verifiedEmail = reqEmail;
-					emailMsg.removeClass("error success info").addClass("success").text("이메일 인증이 완료되었습니다");
-					authCodeMsg.removeClass("error success info").addClass("info").text("다음 버튼을 눌러 진행해주세요");
+					showMsg(emailMsg, "success", "이메일 인증이 완료되었습니다");
+					showMsg(authCodeMsg, "info", "다음 버튼을 눌러 진행해주세요");
 				}else
 				{
 					//코드 불일치와 만료는 boolean 응답으로 구분할 수 없어 함께 안내합니다.
 					emailAuthStatus = "sent";
-					authCodeMsg.removeClass("error success info").addClass("error").text("인증코드가 일치하지 않거나 만료되었습니다. 코드를 확인하거나 다시 발송해주세요.");
+					showMsg(authCodeMsg, "error", "인증코드가 일치하지 않거나 만료되었습니다. 코드를 확인하거나 다시 발송해주세요.");
 				}
 			},
 			error : function()
@@ -410,7 +418,7 @@ function createSignupStep1(){
 
 				// 통신 실패가 기존코드 만료를 뜻하는것 은 아님
 				emailAuthStatus = "sent";
-				authCodeMsg.removeClass("error success info").addClass("error").text("확인 요청에 실패했습니다. 다시 시도해주세요");
+				showMsg(authCodeMsg, "error", "확인 요청에 실패했습니다. 다시 시도해주세요");
 			},
 			// 성공/실패 후 공통 처리. 무효화된 요청이면 여기서도 아무 작업을 하지 않습니다.
 			complete : function()
@@ -432,8 +440,5 @@ function createSignupStep1(){
 
     // 함수 자체를 객체에 담아 공개합니다. signup.js에서는 step1.valStep1()로 호출합니다.
     // return과 여는 중괄호는 같은 줄에 둡니다.
-    return {
-        valStep1 : valStep1,
-        focusInvalid : focusInvalid
-    };
+    return { valStep1 : valStep1, focusInvalid : focusInvalid };
 }

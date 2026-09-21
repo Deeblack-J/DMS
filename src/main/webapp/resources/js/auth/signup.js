@@ -119,10 +119,14 @@ $(function(){
 	});		
 	
 	signupForm.on("submit", function(e){
-		e.preventDefault();
-		if(currentStep !== 3) return;
+		if(currentStep !== 3)
+		{
+			e.preventDefault();
+			return;
+		}
 		if(step1.valStep1() === false)
 		{
+			e.preventDefault()
 			currentStep = 1;
 			showStep(false);
 			step1.focusInvalid();
@@ -130,6 +134,7 @@ $(function(){
 		}
 		if(step2.valStep2() === false)
 		{
+			e.preventDefault()
 			currentStep = 2;
 			showStep(false);
 			step2.focusInvalid();
@@ -137,6 +142,7 @@ $(function(){
 		}
 		if(step3.valStep3() === false)
 		{
+			e.preventDefault()
 			currentStep = 3;
 			showStep(false);
 			step3.focusInvalid();

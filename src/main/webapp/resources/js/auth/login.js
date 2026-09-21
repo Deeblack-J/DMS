@@ -23,46 +23,40 @@ $(function(){
 		3. 아이디 입력 이벤트
 	  ======================================================================*/
 	ipId.on("input", function(){
-		idMsg.text("").removeClass("error");
-		loginMsg.text("").removeClass("error");
-	})
+		showMsg(idMsg, "", "");
+		showMsg(loginMsg, "", "");
+	});
 	
 	ipId.on("blur", function(){
-		if(ipId.val().trim() === "") idMsg.text("아이디를 입력하세요").addClass("error");
-	})
+		if(ipId.val() === "") showMsg(idMsg, "error", "아이디를 입력하세요");
+		makeTrim($(this));
+	});
 	
 	/*======================================================================
 		4. 비밀번호 입력 이벤트
 	  ======================================================================*/	
 	ipPw.on("input", function(){
-		pwMsg.text("").removeClass("error");
-		loginMsg.text("").removeClass("error");
-	})
+		showMsg(pwMsg, "", "");
+		showMsg(loginMsg, "", "");
+	});
 	
 	ipPw.on("blur", function(){
-		if(ipPw.val().trim() === "") pwMsg.text("비밀번호를 입력하세요").addClass("error");
-	})
+		if(ipPw.val() === "") showMsg(pwMsg, "error", "비밀번호를 입력하세요");
+	});
 	
 	/*======================================================================
 		5. 비밀번호 표시 / 숨김
 	  ======================================================================*/
 	toggle.on("click", function(){
-		if(ipPw.attr("type") === "password")
-		{
-			ipPw.attr("type", "text");
-			toggleImg.attr("src",contextPath + "/resources/img/notVisible.png");
-		}else
-		{
-			ipPw.attr("type", "password");
-			toggleImg.attr("src", contextPath + "/resources/img/visible.png");
-		}
-	})
+		togglePassword(ipPw, toggleImg);
+	});
 	
 	/*======================================================================
 		6. 로그인 요청 전 최종 유효성 검사
 	  ======================================================================*/
 	loginForm.on("submit", function(e){
-		if(ipId.val().trim() === "")
+		makeTrim(ipId);
+		if(ipId.val() === "")
 		{
 			e.preventDefault();
 			idMsg.text("아이디를 입력하세요").addClass("error");
@@ -70,12 +64,12 @@ $(function(){
 			return;
 		}
 		
-		if(ipPw.val().trim() === "")
+		if(ipPw.val() === "")
 		{
 			e.preventDefault();
 			pwMsg.text("비밀번호를 입력하세요").addClass("error");
 			ipPw.focus();
 			return;
 		}
-	})
+	});
 });

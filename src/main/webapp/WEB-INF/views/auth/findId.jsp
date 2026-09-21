@@ -28,7 +28,7 @@
 			<img src="${pageContext.request.contextPath}/resources/img/logo.png" class="title-logo">
 			<h1>재고관리시스템(IMS)</h1>
 		</a>
-		<h4>아이디 찾기</h4>
+		<h2>아이디 찾기</h2>
 	</div>
 	<div class="input-email-group">
 		<!-- 이메일주소 입력 -->

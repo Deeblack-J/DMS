@@ -17,6 +17,7 @@
 	<!-- JS 공통 -->
 	<script src="${pageContext.request.contextPath}/resources/js/lib/jquery-4.0.0.js" defer></script>
 	<script>const contextPath = "${pageContext.request.contextPath}";</script>
+	<script src="${pageContext.request.contextPath}/resources/js/common/common.js" defer></script>
 	<!-- JS 개별 -->
 	<script src="${pageContext.request.contextPath}/resources/js/auth/login.js" defer></script>
 <title>IMS Login</title>
@@ -28,7 +29,7 @@
 			<img src="${pageContext.request.contextPath}/resources/img/logo.png" class="title-logo">
 			<h1>재고관리시스템(IMS)</h1>
 		</a>
-		<h4>Welcome IMS</h4>
+		<h2>Welcome IMS</h2>
 	</div>
 	<div class="input-container">
 		<form method="post" action="${pageContext.request.contextPath}/doLogin" id="loginForm" class="loginForm">

@@ -73,7 +73,7 @@ function createSignupStep2(){
 		const id = ipId.val();
 		if(!idRegex.test(id))
 		{
-			idMsg.removeClass("error success info").addClass("error").text("아이디는 영문소문자와 숫자로 5~10자를 입력하세요");
+			showMsg(idMsg, "error", "아이디는 영문소문자와 숫자로 5~10자를 입력하세요");
 			return false;
 		}
 		return true;
@@ -85,10 +85,10 @@ function createSignupStep2(){
 		const pw = ipPw.val();
 		if(!pwRegex.test(pw))
 		{
-			pwMsg.removeClass("error success info").addClass("error").text("비밀번호는 영문자, 숫자, 특수문자 각 1개 이상 포함 6~15자를 입력하세요")
+			showMsg(pwMsg, "error", "비밀번호는 영문자, 숫자, 특수문자 각 1개 이상 포함 6~15자를 입력하세요");
 			return false;
 		}
-		pwMsg.removeClass("error success info").text("");
+		showMsg(pwMsg, "", "");
 		return true;
 	}
 	
@@ -98,32 +98,18 @@ function createSignupStep2(){
 		const rPw = ipRecheckPw.val();
 		if(rPw === "")
 		{
-			recheckMsg.removeClass("error success info").addClass("error").text("비밀번호를 다시 입력해 주세요");
+			showMsg(recheckMsg, "error", "비밀번호를 다시 입력해 주세요");
 			return false;
 		}
 		if(pw != rPw)
 		{
-			recheckMsg.removeClass("error success info").addClass("error").text("비밀번호가 일치하지 않습니다");
+			showMsg(recheckMsg, "error", "비밀번호가 일치하지 않습니다");
 			return false;
 		}
-		recheckMsg.removeClass("error success info").text("");
+		showMsg(recheckMsg, "", "");
 		return true;
 	}	
 	
-	// 전달받은 입력칸과 이미지만 변경하는 공통 함수입니다.
-    // input과 img에는 문자열이 아니라 jQuery 객체가 전달됩니다
-	function togglePassword(input, img)
-	{
-	    if (input.attr("type") === "password")
-	    {
-	        input.attr("type", "text");
-	        img.attr("src", contextPath + "/resources/img/notVisible.png");
-	    }else
-	    {
-	        input.attr("type", "password");
-	        img.attr("src", contextPath + "/resources/img/visible.png");
-	    }
-	}
 	
 	// Step 2의 전체 통과 여부를 판단합니다.
     // signup.js에서 다음 단계 이동 및 최종 제출 전에 호출합니다.
@@ -140,7 +126,7 @@ function createSignupStep2(){
 		// 2. 중복검사가 아직 끝나지 않았다면 이동을 막습니다.
 		if(idCheckStatus === "checking")
 		{
-			idMsg.removeClass("error success info").addClass("info").text("아이디 중복검사 중입니다. 잠시기다려주세요");
+			showMsg(idMsg, "info", "아이디 중복검사 중입니다. 잠시기다려주세요");
 			invalidInput = ipId;
 			return false;
 		}
@@ -148,7 +134,7 @@ function createSignupStep2(){
 		// 3. 사용 가능 판정과 현재 입력값의 일치 여부를 함께 확인합니다.
 		if(idCheckStatus !== "available" || checkedMemberId !== ipId.val())
 		{
-			idMsg.removeClass("error success info").addClass("error").text("현재 아이디의 중복검사를 통과해야 합니다");
+			showMsg(idMsg, "error", "현재 아이디의 중복검사를 통과해야 합니다");
 			invalidInput = ipId;
 			return false;			
 		}
@@ -176,7 +162,7 @@ function createSignupStep2(){
 		idRequestVersion++;
 		idCheckStatus = "idle";
 		checkedMemberId = "";
-		idMsg.removeClass("error success info").text("");
+		showMsg(idMsg, "", "");
 	}
 	
     /*======================================================================
@@ -189,15 +175,6 @@ function createSignupStep2(){
 	
 	// 입력칸에서 포커스가 벗어나면 중복검사를 시작합니다
 	ipId.on("blur", function(){
-		const originalId = ipId.val();
-	    const trimmedId = originalId.trim();
-	
-	    if(originalId !== trimmedId)
-	    {
-	        ipId.val(trimmedId);
-	        resetIdCheck();
-	    }
-		
 		// 형식이 잘못됐으면 서버 요청까지 진행하지 않습니다.
 		if(!valId()) return;
 		

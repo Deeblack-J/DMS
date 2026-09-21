@@ -88,6 +88,8 @@ $(function(){
 		
 		// 이메일 검사
 		if(!valEmail()) return;
+		makeTrim(emailId.val());
+		makeTrim(emailDomain.val());
 		
 		// 검사 통과 후 서버에 보낼 이메일
 		const email = getEmail(emailId, emailDomain);
@@ -162,6 +164,9 @@ $(function(){
 	authCode.on("input", function(){
 		// 이전 표시된 인증코드 확인 오류 메세지 초기화
 		showMsg(authCodeMsg, "", "");
+	});
+	authCode.on("blur", function(){
+		makeTrim($(this));
 	});
 	
 	// 인증확인 버튼 이벤트
@@ -284,21 +289,19 @@ $(function(){
 	// 이메일 형식 검사
 	function valEmail()
 	{
-		if(isEmpty(emailId))
+		if(emailId.val() === "")
 		{
 			showMsg(emailMsg, "error", "이메일 아이디를 입력해주세요");
 			emailId.focus();
 			return false;
 		}
-		makeTrim(emailId);
-		makeTrim(emailDomain);
-		if(isVal(emailId, /[\s@]/))
+		if(/[\s@]/.test(emailId.val()))
 		{
 			showMsg(emailMsg, "error", "이메일 아이디에 공백이나 @를 입력할 수 없습니다 ");
 			emailId.focus();
 			return false;
 		}
-		if(isEmpty(emailDomain))
+		if(emailDomain.val() === "")
 		{
 			showMsg(emailMsg, "error", "이메일 도메인을 입력해주세요");
 			emailDomain.focus();
@@ -317,14 +320,13 @@ $(function(){
 	// 코드 형식 검사
 	function valCode()
 	{
-		const code = authCode.val();
-		if(isEmpty(authCode))
+		if(authCode.val() === "")
 		{
 			showMsg(authCodeMsg, "error", "인증코드를 입력해주세요");
 			authCode.focus();
 			return false;
 		}
-		if(!isVal(authCode, codeRegex))
+		if(!codeRegex.test(authCode.val()))
 		{
 			showMsg(authCodeMsg, "error", "인증코드 숫자 6자리를 입력해주세요");
 			authCode.focus();
