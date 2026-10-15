@@ -289,7 +289,7 @@ web.xml (배포 서술자 - Deployment Descriptor)
         <property name="driverClassName" value="com.mysql.cj.jdbc.Driver"/>
         <property name="jdbcUrl" value="jdbc:mysql://localhost:3306/board_db?serverTimezone=UTC&amp;useUnicode=true&amp;characterEncoding=utf8"/>
         <property name="username" value="root"/>
-        <property name="password" value="1234"/>
+        <property name="password" value="${DB_PASSWORD}"/>
         <property name="maximumPoolSize" value="10"/>
     </bean>
 

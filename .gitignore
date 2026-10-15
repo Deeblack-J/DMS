@@ -1,15 +1,48 @@
-target/
-*.war
-*.jar
+/outputs/
+# Java 빌드 결과
+/build/
+/target/
+/out/
 *.class
+*.war
+*.ear
 
-# Eclipse / STS 메타데이터
-.settings/
-.project
-.classpath
+# Eclipse 개인 워크스페이스 및 로컬 실행 설정
 .metadata/
-bin/
+.recommenders/
+*.launch
 
-# OS 생성 파일
+# 다른 IDE의 개인 설정
+.idea/
+*.iml
+.vscode/
+
+# 로그 및 임시 파일
+*.log
+*.tmp
+*.temp
+*.bak
+*~
+
+# 운영체제 파일
 .DS_Store
 Thumbs.db
+Desktop.ini
+
+# 비밀정보 및 로컬 환경설정
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local.properties
+*.local.yml
+*.local.yaml
+db.properties
+!db.example.properties
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.key
+
+# Eclipse 공통 설정과 WEB-INF/lib 의존성 JAR은 Git에 포함
