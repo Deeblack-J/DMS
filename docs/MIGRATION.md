@@ -21,3 +21,5 @@ Spring 5.3은 javax 계열이나 OSS 지원이 종료되었다. Spring 6 이상�
 
 이번 통합은 설계 기준 정리 작업이다. 엑셀 내용 수정·Spring 실행 골격 작성·서버 실행은 수행하지 않는다. 기존 Eclipse 설정과 수동 JAR은 로컬 outputs/dms-integration-20261016/legacy-dms 아래에 보존한다.
 통합 전 IMS 보존 브랜치: archive/ims-before-dms-20261016.
+
+로컬 기준 폴더는 C:/JAVAFS/workspace/DMS다. 기존 inventory-system 폴더는 변경 사항이 없는 것을 확인한 후 DMS/outputs/dms-integration-20261016/legacy-ims로 이동해 보존했다. IDE나 Codex에 등록된 이전 IMS 경로는 더 이상 활성 프로젝트 경로가 아니다. 이후 DMS 폴더를 사용한다.
