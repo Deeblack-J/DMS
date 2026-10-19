@@ -58,5 +58,3 @@ logs/
 .env
 .env.*
 *.local
-db.properties
-!db.properties.example

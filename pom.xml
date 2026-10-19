@@ -46,8 +46,10 @@
 		<!-- Jackson: 컨트롤러에서 자바 객체를 JSON으로, JSON을 자바 객체로 자동 변환(AJAX 필수) -->
 		<jackson.version>2.15.4</jackson.version>
 		<!-- Apache Commons FileUpload & IO: 폼 파일 업로드 처리 라이브러리 -->
-		<commons.fileupload.version>1.5</commons.fileupload.version>
+		<commons.fileupload.version>1.6.0</commons.fileupload.version>
 		<commons.io.version>2.16.1</commons.io.version>
+		<!-- WebJars: 프론트엔드 자바스크립트 라이브러리 의존성 관리 (jQuery) -->
+		<webjars.jquery.version>3.7.1</webjars.jquery.version>
 	</properties>
 
 	<!-- =================================================================== -->
@@ -198,6 +200,17 @@
 			<groupId>commons-io</groupId>
 			<artifactId>commons-io</artifactId>
 			<version>${commons.io.version}</version>
+		</dependency>
+
+		<!-- 
+			- WebJars (jQuery):
+			  프론트엔드 자바스크립트 라이브러리인 jQuery를 파일 다운로드 대신 Maven 의존성으로 통합 관리합니다.
+			  스프링 MVC의 servlet-context.xml에 /webjars/** 리소스 매핑을 통해 JSP에서 호출합니다.
+		-->
+		<dependency>
+			<groupId>org.webjars</groupId>
+			<artifactId>jquery</artifactId>
+			<version>${webjars.jquery.version}</version>
 		</dependency>
 
 	</dependencies>

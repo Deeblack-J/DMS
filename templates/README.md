@@ -28,10 +28,10 @@
 <!-- 빌드 도구 -->
 - **Database / ORM:** Oracle 21c XE / MyBatis 3.5.x
 <!-- 데이터베이스 및 매퍼 기술 -->
-- **Local Server:** Apache Tomcat 9.0 (포트: 8080, Context-Path: /)
-<!-- 로컬 톰캣 서버 및 포트 -->
+- **Local Server:** Apache Tomcat 9.0 (포트: 8080, Context-Path: /dms 또는 /)
+<!-- 로컬 톰캣 서버 포트 및 배포 Context-Path (단일 서버는 /, 다중 프로젝트는 /프로젝트명 권장) -->
 - **주요 라이브러리 (Dependencies):**
-  - **View / UI:** JSTL 1.2, jQuery 3.7.x
+  - **View / UI:** JSTL 1.2, WebJars (jQuery 3.7.1) 또는 정적 JS 라이브러리
   - **Security / Crypto:** jBCrypt 0.4 (경량 단독 비밀번호 해시 암호화)
   - **Helper:** Lombok (사용 여부: O 또는 X)
 

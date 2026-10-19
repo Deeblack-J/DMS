@@ -13,9 +13,9 @@
 - **Framework:** Spring MVC Legacy (Spring Framework 5.3.x)
 - **Build Tool:** Maven (pom.xml)
 - **Database / ORM:** Oracle 21c XE / MyBatis 3.5.x
-- **Local Server:** Apache Tomcat 9.0 (포트: 8080, Context-Path: /)
+- **Local Server:** Apache Tomcat 9.0 (포트: 8080, Context-Path: /dms)
 - **주요 라이브러리 (Dependencies):**
-  - **View / UI:** JSP, JSTL 1.2, jQuery 3.7.x
+  - **View / UI:** JSP, JSTL 1.2, WebJars (jQuery 3.7.1)
   - **Security / Crypto:** jBCrypt 0.4 (경량 단독 비밀번호 해시 암호화)
   - **Helper:** Lombok (사용 여부: X)
 

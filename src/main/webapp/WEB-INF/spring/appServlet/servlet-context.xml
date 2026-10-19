@@ -36,6 +36,8 @@
 		- location="/resources/": 실제 웹 애플리케이션(src/main/webapp/resources/) 디렉토리의 실제 물리 경로입니다.
 	-->
 	<resources mapping="/resources/**" location="/resources/" />
+	<!-- WebJars 정적 리소스 매핑 (pom.xml로 관리하는 프론트엔드 라이브러리: classpath:/META-INF/resources/webjars/) -->
+	<resources mapping="/webjars/**" location="classpath:/META-INF/resources/webjars/" />
 
 
 	<!-- =================================================================== -->
