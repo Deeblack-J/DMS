@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app 
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
+	version="4.0">
+
+	<display-name>dms</display-name>
+
+	<!-- =================================================================== -->
+	<!-- [1] 최상위(Root) 스프링 컨테이너 설정 (비즈니스 로직 및 DB 영속성 계층) -->
+	<!-- =================================================================== -->
+	<!--
+		- context-param: 
+		  웹 애플리케이션 전체(전역)에서 공유할 파라미터를 선언합니다.
+		- contextConfigLocation: 
+		  톰캣이 시작될 때 ContextLoaderListener가 가장 먼저 읽어서 메모리에 띄울 스프링 설정 파일의 경로입니다.
+		- root-context.xml의 역할: 
+		  웹 화면(UI)과 무관하게 백엔드 전반에서 공유해야 하는 핵심 컴포넌트들을 등록합니다.
+		  (예: DB 커넥션 풀(DBCP2), MyBatis 매퍼 연동, 트랜잭션 관리자, 비즈니스 서비스(@Service) 계층 등)
+	-->
+	<context-param>
+		<param-name>contextConfigLocation</param-name>
+		<param-value>/WEB-INF/spring/root-context.xml</param-value>
+	</context-param>
+
+	<!--
+		- ContextLoaderListener:
+		  서블릿 컨테이너(Tomcat)가 최초 기동될 때 웹 애플리케이션의 시작 이벤트를 감지하여 실행됩니다.
+		  위의 'contextConfigLocation'에 지정된 root-context.xml을 로드하여 
+		  부모 컨테이너(Root WebApplicationContext)를 생성하고 메모리에 올립니다.
+	-->
+	<listener>
+		<listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+	</listener>
+
+
+	<!-- =================================================================== -->
+	<!-- [2] 공통 서블릿 필터 (요청/응답 한글 깨짐 방지 UTF-8 인코딩)           -->
+	<!-- =================================================================== -->
+	<!--
+		- CharacterEncodingFilter:
+		  브라우저에서 사용자가 폼(Form)을 통해 전송한 한글 데이터가 컨트롤러에 도달하기 전에 
+		  가장 먼저 가로채서 UTF-8 인코딩을 강제로 적용해 주는 필터입니다.
+		- forceEncoding=true:
+		  HTTP 요청(Request)뿐만 아니라 서버의 응답(Response) 헤더에도 항상 UTF-8 인코딩을 강제합니다.
+		- <url-pattern>/*</url-pattern>:
+		  애플리케이션으로 들어오는 모든 URL 요청에 대해 이 필터가 1순위로 실행되도록 지정합니다.
+	-->
+	<filter>
+		<filter-name>encodingFilter</filter-name>
+		<filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
+		<init-param>
+			<param-name>encoding</param-name>
+			<param-value>UTF-8</param-value>
+		</init-param>
+		<init-param>
+			<param-name>forceEncoding</param-name>
+			<param-value>true</param-value>
+		</init-param>
+	</filter>
+	<filter-mapping>
+		<filter-name>encodingFilter</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
+
+
+	<!-- =================================================================== -->
+	<!-- [3] 프론트 컨트롤러 (DispatcherServlet) 설정                        -->
+	<!-- =================================================================== -->
+	<!--
+		- DispatcherServlet:
+		  스프링 MVC의 핵심이자 '관문(Front Controller)' 역할을 하는 서블릿입니다.
+		  클라이언트의 모든 HTTP 요청을 1차로 접수한 뒤, URL에 알맞은 @Controller 핸들러로 요청을 위임(배분)합니다.
+		- contextConfigLocation:
+		  DispatcherServlet이 관리할 자식 컨테이너(웹 전용 컨텍스트) 설정 파일 경로입니다.
+		  이곳에서 컨트롤러(@Controller), JSP 뷰 리졸버(ViewResolver), 정적 리소스(/resources/**)를 설정합니다.
+		- load-on-startup=1:
+		  클라이언트의 첫 요청이 들어올 때까지 기다리지 않고, 톰캣 서버가 켜지는 즉시 서블릿을 메모리에 초기화하여 
+		  첫 방문 사용자의 접속 딜레이를 없애줍니다.
+		- url-pattern="/":
+		  루트 경로를 포함한 애플리케이션의 모든 요청을 DispatcherServlet이 접수하도록 매핑합니다.
+	-->
+	<servlet>
+		<servlet-name>appServlet</servlet-name>
+		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+		<init-param>
+			<param-name>contextConfigLocation</param-name>
+			<param-value>/WEB-INF/spring/appServlet/servlet-context.xml</param-value>
+		</init-param>
+		<load-on-startup>1</load-on-startup>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>appServlet</servlet-name>
+		<url-pattern>/</url-pattern>
+	</servlet-mapping>
+
+</web-app>

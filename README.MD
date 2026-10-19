@@ -1,25 +1,104 @@
 # DMS (Dealer Management System)
 
-여러 정비 지점의 조직·직원·업무를 관리하는 Java 기반 ERP 웹 프로젝트.
+## 1. 프로젝트 개요
+- **목적:** 여러 정비 지점의 조직·직원·정비 업무 및 권한을 관리하는 Java 기반 정비 ERP 웹 시스템
+- **주요 대상:** 시스템관리자, 지점관리자 및 정비/행정 임직원
 
-| 구분 | 기준 |
-| --- | --- |
-| 현재 단계 | 테이블 정의서 작성 및 검토 |
-| 구현 방향 | Spring MVC. 세부 구성은 테이블 설계 이후 확정 |
-| 기본 환경 | Java 17, STS4, Oracle Database 21c XE, UTF-8 |
-| 화면 | JSP / JSTL, PC Google Chrome 우선 |
-| 지점 운영 | 공통 기능, 소속 지점과 권한에 따른 데이터 접근 |
-| 조직 | 지점별 자유로운 상하위 조직 트리 |
-| 사용자 | 시스템관리자, 지점관리자, 업무 권한을 부여받은 직원 |
+## 2. 시스템 환경 및 기술 스택
 
-현재는 설계 단계이며 Spring MVC 실행 구조와 업무 기능은 구현 전이다.
+### 2.1 개발 환경 (Development)
+- **OS:** Windows 10/11
+- **IDE:** Eclipse 기반 STS4 (4.x)
+- **Language / JDK:** Java 17
+- **Framework:** Spring MVC Legacy (Spring Framework 5.3.x)
+- **Build Tool:** Maven (pom.xml)
+- **Database / ORM:** Oracle 21c XE / MyBatis 3.5.x
+- **Local Server:** Apache Tomcat 9.0 (포트: 8080, Context-Path: /)
+- **주요 라이브러리 (Dependencies):**
+  - **View / UI:** JSP, JSTL 1.2, jQuery 3.7.x
+  - **Security / Crypto:** jBCrypt 0.4 (경량 단독 비밀번호 해시 암호화)
+  - **Helper:** Lombok (사용 여부: X)
 
-| 문서 | 용도 |
-| --- | --- |
-| [테이블 정의서](docs/specification/DMS_테이블정의서.xlsx) | 최신 엑셀 원본 사본 |
-| [설계 인계](docs/DESIGN_HANDOFF.md) | 확정 기준, 미반영 사항, 다음 작업 |
-| [통합 내역](docs/MIGRATION.md) | IMS 통합 범위와 충돌 |
-| [클라우드 안내](docs/CLOUD_WORKFLOW.md) | 다른 PC에서 작업 이어가기 |
-| [IMS 참고 자료](docs/reference/ims/REFERENCE.md) | 이전 문서의 활용 범위 |
+### 2.2 운영 환경 (Production)
+- **Server OS:** Linux (Rocky Linux 9.x)
+- **WAS / Web Server:** Apache Tomcat 9.0 / Nginx (리버스 프록시)
+- **Database:** Oracle Database 19c Enterprise Edition
+- **Java Runtime:** OpenJDK 17 (운영 서버 배포본)
 
-기존 IMS의 Git 이력을 이어받되 현재 DMS 대화에서 확정한 기준으로 새로 설계한다.
+### 2.3 사용 환경 (Client / Browser)
+- **지원 브라우저:** Chrome, Edge 최신 버전 (크로스 브라우징)
+- **화면 해상도:** 1920x1080 (FHD) PC 환경 최적화
+
+## 3. 프로젝트 문서 및 산출물 관리 체계 (docs/)
+
+### 3.1 디렉토리별 역할 및 산출물 정의
+| 디렉토리 경로 | 구분 | 주요 역할 및 관리 산출물 |
+| :--- | :--- | :--- |
+| **`docs/tasks/`** | 작업 일지 | 일자별 실제 작업 내역서(`YYYYMMDD_task.md`) 및 표준 양식(`_template_task.md`) |
+| **`docs/specification/`** | 명세서 | 상세 명세서 디렉토리 (`tbl_spec/`: 테이블 정의서, `req_spec/`: 요구사항 정의서, `api_spec/`: API 명세서) |
+| **`docs/design/`** | 설계 다이어그램 | 데이터베이스 모델링(`ERD.erd`), 화면설계서(`.pptx`) 등 시각화 설계 산출물 |
+| **`docs/sql/`** | DB 스크립트 | 테이블 생성 DDL(`schema_ddl.sql`), 초기 기초 데이터(`init_data.sql`) 등 SQL 파일 |
+| **`docs/manual/`** | 가이드/매뉴얼 | 애플리케이션 배포 매뉴얼, 시스템관리자 및 운영자 가이드 문서 |
+
+### 3.2 일자별 작업 내역서(Daily Task) 관리 규칙 (`docs/tasks/`)
+- **파일 위치 및 네이밍 규약:**
+  - 일자별 작업 내역서는 `YYYYMMDD_task.md` 형식(예: `20261019_task.md`)으로 누적 관리한다.
+  - 파일의 위치는 `docs/tasks/` 디렉토리에 관리하며, 서식은 `_template_task.md`의 구조(개요, 파일 변경 이력, 세부 구현, 트러블슈팅, 잔여 TODO)를 엄격히 준수한다.
+- **사용자 명령어 해석 및 피드백(역질문) 프로토콜:**
+  - 사용자가 작업 내역서 생성 및 정리를 요청할 때 (예: *"task.md 만들어줘"*, *"작업내역서 보여줘"*, *"오늘까지 작업한 내용 보여줘"* 등):
+    1. **시간/기준 모호성 감지 시:** 정확한 기준 일자나 범위가 명시되지 않은 경우, AI가 임의로 판단하지 않고 반드시 역질문하여 범위를 먼저 확정한다.
+       - *역질문 예시:* "오늘(`YYYY-MM-DD`) 작업분을 기준으로 정리할까요, 아니면 이전 작업 전체를 포함할까요?"
+    2. **범위 확정 후 초안 보고:** 범위가 확인되면 당일 파일 생성, 수정, 삭제, 이동 내역을 종합 분석하여 마크다운 초안(Draft)을 채팅창에 먼저 보고한다.
+    3. **사전 승인제 준수:** 사용자가 초안을 확인하고 최종 승인("반영해줘", "저장해" 등)하기 전까지는 절대로 로컬 파일에 직접 쓰지 않는다.
+
+## 4. 프로젝트 폴더 및 아키텍처 구조
+
+```text
+[프로젝트 루트]/
+├── pom.xml                                  # Maven 라이브러리 의존성 및 빌드 설정 파일
+├── .gitignore                               # Git 제외 파일 목록 (Eclipse 메타데이터, target/ 등)
+├── .editorconfig                            # 에디터 공통 서식 설정 파일 (탭 너비 4, CRLF 등)
+├── README.md                                # 프로젝트 고정 기술 스펙 및 구조 안내서
+├── AGENTS.md                                # AI 페어 프로그래밍 협업 규칙
+│
+├── docs/                                    # [문서 보관 디렉토리]
+│   ├── tasks/                               # 일자별 작업 내역서 및 양식
+│   │   ├── _template_task.md                # 작업 일지 기본 양식 템플릿
+│   │   └── YYYYMMDD_task.md                 # 일자별 실제 작업 내역서 (예: 20261019_task.md)
+│   ├── specification/                       # 기능 및 데이터 명세서 디렉토리
+│   │   ├── tbl_spec/                        # 테이블 정의서 (DMS_테이블정의서.xlsx)
+│   │   ├── req_spec/                        # 요구사항 정의서
+│   │   └── api_spec/                        # API 명세서
+│   ├── design/                              # 설계 다이어그램 (ERD.erd, 화면설계서.pptx)
+│   ├── sql/                                 # DB 초기화 스크립트 (schema_ddl.sql, init_data.sql)
+│   └── manual/                              # 배포 매뉴얼 및 관리자 가이드 문서
+│
+└── src/main/
+    ├── java/com/dms/                        # [백엔드 Java 소스 루트]
+    │   ├── controller/                      # URL 매핑 및 웹 요청/응답 처리 (@Controller)
+    │   ├── service/                         # 비즈니스 로직 (Service 인터페이스 및 Impl 구현체)
+    │   ├── mapper/ (또는 dao/)              # MyBatis 매퍼 인터페이스 (@Mapper)
+    │   ├── dto/ (또는 vo/)                  # 데이터 전송 및 Entity 객체 (StaffDto, BranchVo 등)
+    │   └── common/ (또는 util/)             # 공통 유틸리티 (페이징 계산, 날짜 포맷팅 등)
+    │
+    ├── resources/                           # [설정 및 SQL 쿼리]
+    │   ├── mapper/                          # MyBatis SQL XML 쿼리 파일 (*Mapper.xml)
+    │   ├── db.properties                    # Oracle DB 접속 계정(URL, ID, PW) 설정 파일
+    │   └── log4j2.xml (또는 logback.xml)    # [선택] MyBatis SQL 및 애플리케이션 로깅 설정
+    │
+    └── webapp/                              # [웹 루트 - 화면 및 배포 설정]
+        ├── WEB-INF/                         # 보안 영역 (브라우저 직접 접근 불가)
+        │   ├── web.xml                      # 웹 어플리케이션 배포 기술자 (서블릿 매핑, 필터)
+        │   │
+        │   ├── spring/                      # [스프링 컨테이너 설정 XML]
+        │   │   ├── root-context.xml         # DB DataSource, MyBatis SqlSessionFactory, Service 빈 등록
+        │   │   └── appServlet/
+        │   │       └── servlet-context.xml  # Controller 빈 등록, ViewResolver(JSP 매핑), 정적 리소스 설정
+        │   │
+        │   └── views/                       # 화면 JSP 파일 (.jsp) (JSTL 태그 적용)
+        │
+        └── resources/                       # [브라우저 직접 접근 정적 자원]
+            ├── css/                         # 스타일시트 (.css)
+            ├── js/                          # 프론트엔드 자바스크립트 (.js) (jQuery 기반)
+            └── img/                         # 이미지 자원 (.png, .jpg 등)
+```

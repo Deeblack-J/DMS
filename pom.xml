@@ -1,0 +1,241 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- =================================================================== -->
+	<!-- [프로젝트 기본 식별 정보]                                           -->
+	<!-- =================================================================== -->
+	<!-- 
+		- groupId: 프로젝트를 정의하는 고유한 도메인 패키지 명칭 (예: com.dms)
+		- artifactId: 빌드 결과물(WAR 파일)의 이름이 되는 프로젝트 식별자 (예: dms.war)
+		- version: 현재 프로젝트의 개발 버전 (SNAPSHOT은 개발 진행 중인 버전을 의미)
+		- packaging: 배포 패키징 방식. 웹 애플리케이션이므로 'war'로 지정합니다.
+	-->
+	<groupId>com.dms</groupId>
+	<artifactId>dms</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>war</packaging>
+	<name>DMS (Dealer Management System)</name>
+	<description>정비 지점 조직, 직원, 정비 업무 통합 관리 ERP 웹 시스템</description>
+
+	<!-- =================================================================== -->
+	<!-- [1] Properties (버전 변수 및 컴파일 환경 통합 관리)                  -->
+	<!-- =================================================================== -->
+	<!--
+		프로젝트 전역에서 사용할 라이브러리 버전과 인코딩 설정을 변수로 모아서 관리합니다.
+		버전을 변경해야 할 때 아래 properties 값만 수정하면 모든 dependency에 일괄 적용됩니다.
+	-->
+	<properties>
+		<!-- 1-1. 자바 컴파일러 및 인코딩 환경 -->
+		<java.version>17</java.version>
+		<maven.compiler.source>17</maven.compiler.source>
+		<maven.compiler.target>17</maven.compiler.target>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+		<!-- 1-2. 핵심 프레임워크 및 라이브러리 버전 (Tomcat 9 호환 최신 안정화 버전) -->
+		<!-- Spring Framework 5.3: javax 서블릿 기반으로 톰캣 9와 완벽 호환되는 최신 버전 -->
+		<spring.version>5.3.39</spring.version>
+		<!-- MyBatis: SQL 매퍼 프레임워크 -->
+		<mybatis.version>3.5.15</mybatis.version>
+		<!-- mybatis-spring: 스프링과 마이바티스를 연결해 주는 브릿지 모듈 -->
+		<mybatis.spring.version>2.1.2</mybatis.spring.version>
+		<!-- jBCrypt: 스프링 시큐리티 없이 단독으로 동작하는 경량 단방향 비밀번호 해시 암호화 라이브러리 -->
+		<jbcrypt.version>0.4</jbcrypt.version>
+		<!-- Jackson: 컨트롤러에서 자바 객체를 JSON으로, JSON을 자바 객체로 자동 변환(AJAX 필수) -->
+		<jackson.version>2.15.4</jackson.version>
+		<!-- Apache Commons FileUpload & IO: 폼 파일 업로드 처리 라이브러리 -->
+		<commons.fileupload.version>1.5</commons.fileupload.version>
+		<commons.io.version>2.16.1</commons.io.version>
+	</properties>
+
+	<!-- =================================================================== -->
+	<!-- [2] Dependencies (외부 라이브러리 의존성 정의)                       -->
+	<!-- =================================================================== -->
+	<dependencies>
+		
+		<!-- =============================================================== -->
+		<!-- 2-1. 서블릿 & JSP API (Web Server 제공 라이브러리)                -->
+		<!-- =============================================================== -->
+		<!--
+			- <scope>provided</scope>:
+			  컴파일할 때는 에러가 안 나도록 참조하지만, 실제 WAR 파일로 압축할 때는 포함하지 않습니다.
+			  이유: 톰캣(Tomcat 9) 서버 내부(lib 폴더)에 이미 서블릿 엔진 라이브러리가 포함되어 있으므로,
+			  WAR에 중복 포함되면 클래스 로더 충돌(Jar Hell)이 발생하기 때문입니다.
+		-->
+		<dependency>
+			<groupId>javax.servlet</groupId>
+			<artifactId>javax.servlet-api</artifactId>
+			<version>4.0.1</version>
+			<scope>provided</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>javax.servlet.jsp</groupId>
+			<artifactId>javax.servlet.jsp-api</artifactId>
+			<version>2.3.3</version>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- JSTL (JSP Standard Tag Library): JSP 화면에서 <c:if>, <c:forEach> 등의 제어 태그를 사용하기 위한 필수 라이브러리 -->
+		<dependency>
+			<groupId>javax.servlet</groupId>
+			<artifactId>jstl</artifactId>
+			<version>1.2</version>
+		</dependency>
+
+		<!-- =============================================================== -->
+		<!-- 2-2. Spring Framework (스프링 백엔드 코어 및 웹 MVC)               -->
+		<!-- =============================================================== -->
+		<!-- 
+			- spring-webmvc: 
+			  스프링 MVC 구조(@Controller, DispatcherServlet, ViewResolver 등)를 제공합니다.
+			  이 의존성 하나만 선언하면 스프링의 핵심인 spring-core, spring-context, spring-beans, spring-aop가 
+			  자동으로 함께(전이 의존성) 다운로드됩니다.
+		-->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-webmvc</artifactId>
+			<version>${spring.version}</version>
+		</dependency>
+
+		<!-- 
+			- spring-jdbc: 
+			  스프링에서 데이터베이스를 연동하고, 트랜잭션(@Transactional 어노테이션)을 관리하는 
+			  DataSourceTransactionManager를 사용하기 위한 필수 모듈입니다.
+		-->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-jdbc</artifactId>
+			<version>${spring.version}</version>
+		</dependency>
+
+		<!-- =============================================================== -->
+		<!-- 2-3. 보안 및 암호화 (jBCrypt 경량 단독 라이브러리)                 -->
+		<!-- =============================================================== -->
+		<!--
+			- jBCrypt:
+			  사용자의 비밀번호를 안전하게 단방향 해시(Salt 자동 추가)로 암호화합니다.
+			  무거운 Spring Security 프레임워크 전체를 가져올 필요 없이, 자바 코드 한 줄(BCrypt.hashpw, BCrypt.checkpw)로 
+			  가장 안전하고 가볍게 암호화 기능을 수행할 수 있는 실무 표준 라이브러리입니다.
+		-->
+		<dependency>
+			<groupId>org.mindrot</groupId>
+			<artifactId>jbcrypt</artifactId>
+			<version>${jbcrypt.version}</version>
+		</dependency>
+
+		<!-- =============================================================== -->
+		<!-- 2-4. 데이터베이스 계층 (Oracle JDBC, 커넥션 풀, MyBatis)          -->
+		<!-- =============================================================== -->
+		<!--
+			- ojdbc11:
+			  오라클 공식 JDBC 드라이버입니다. Java 17 이상 환경 및 Oracle Database 21c XE / 19c와 
+			  완벽한 호환성을 제공합니다.
+		-->
+		<dependency>
+			<groupId>com.oracle.database.jdbc</groupId>
+			<artifactId>ojdbc11</artifactId>
+			<version>23.3.0.23.09</version>
+		</dependency>
+
+		<!--
+			- Apache Commons DBCP2:
+			  데이터베이스 커넥션 풀(Connection Pool) 라이브러리입니다.
+			  매 요청마다 DB에 새로 접속하는 대신, 미리 만들어둔 커넥션 객체를 대여/반납하는 방식으로 재사용하여 
+			  웹 서버의 응답 속도를 극대화하고 DB 서버 부하를 줄여줍니다.
+		-->
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-dbcp2</artifactId>
+			<version>2.9.0</version>
+		</dependency>
+
+		<!-- 
+			- MyBatis & mybatis-spring:
+			  SQL 쿼리를 자바 코드에서 분리하여 XML 파일(*Mapper.xml)로 깔끔하게 관리하게 해줍니다.
+			  mybatis-spring은 마이바티스를 스프링 트랜잭션과 하나로 묶어주고 @Mapper 인터페이스를 자동 등록해 줍니다.
+		-->
+		<dependency>
+			<groupId>org.mybatis</groupId>
+			<artifactId>mybatis</artifactId>
+			<version>${mybatis.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.mybatis</groupId>
+			<artifactId>mybatis-spring</artifactId>
+			<version>${mybatis.spring.version}</version>
+		</dependency>
+
+		<!-- =============================================================== -->
+		<!-- 2-5. 웹 유틸리티 (JSON 변환 및 파일 업로드)                        -->
+		<!-- =============================================================== -->
+		<!--
+			- jackson-databind:
+			  프론트엔드(JavaScript / AJAX)와 백엔드 간에 데이터를 주고받을 때, 
+			  자바 DTO 객체를 JSON 문자열로 자동 변환(@ResponseBody)해 주는 핵심 라이브러리입니다.
+		-->
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<version>${jackson.version}</version>
+		</dependency>
+
+		<!-- 
+			- Apache Commons FileUpload & IO:
+			  브라우저에서 <form enctype="multipart/form-data">로 업로드된 첨부파일(정비 사진, 문서 등)을 
+			  스프링(CommonsMultipartResolver)에서 쉽게 수신하고 저장할 수 있도록 처리해 주는 유틸리티입니다.
+		-->
+		<dependency>
+			<groupId>commons-fileupload</groupId>
+			<artifactId>commons-fileupload</artifactId>
+			<version>${commons.fileupload.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
+			<version>${commons.io.version}</version>
+		</dependency>
+
+	</dependencies>
+
+	<!-- =================================================================== -->
+	<!-- [3] Build & Plugins (메이븐 빌드 및 컴파일 플러그인 설정)            -->
+	<!-- =================================================================== -->
+	<build>
+		<plugins>
+			<!-- 
+				- maven-compiler-plugin:
+				  이클립스나 STS4의 설정과 무관하게 메이븐이 항상 지정된 Java 17 버전으로 
+				  소스 코드를 컴파일하도록 강제합니다.
+			-->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.11.0</version>
+				<configuration>
+					<source>17</source>
+					<target>17</target>
+				</configuration>
+			</plugin>
+
+			<!-- 
+				- maven-war-plugin:
+				  웹 프로젝트를 WAR 배포 파일로 패키징할 때 사용됩니다.
+				  failOnMissingWebXml=false 설정은 프로젝트 초기 빌드 시 web.xml 파일이 잠깐 누락되어도 
+				  메이븐 빌드가 멈추지 않고 유연하게 진행되도록 돕습니다.
+			-->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-war-plugin</artifactId>
+				<version>3.3.2</version>
+				<configuration>
+					<failOnMissingWebXml>false</failOnMissingWebXml>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>
