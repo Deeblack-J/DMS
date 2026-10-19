@@ -1,0 +1,79 @@
+%% DMS CORE / HR ERD — 12 tables, 17 FK relationships
+%% PK/FK 중심 요약. 일반 정보 컬럼은 생략한다.
+%% 필수: || (참조 대상 1개), 선택: |o (0..1개), 자식: o{ (0개 이상)
+%% 실선: FK가 자식 PK에 포함됨. 점선: 그 외. 필수 여부와 선 종류는 다르다.
+%% D_STAFF.BRANCH_NO/ORG_NO는 DB상 NULL 허용, 재직·휴직 일반 직원은 업무상 필수.
+%% D_SIGNUP_REQ.PROC_STAFF_NO는 REQ 시 NULL, REJ 시 필수.
+%% 조직 자기참조는 (BRANCH_NO, PRNT_ORG_NO) → (BRANCH_NO, ORG_NO) 복합 FK.
+%% D_BRANCH와 국가·지역 사이에는 직접 FK가 없다. D_LOCK은 독립 테이블이다.
+erDiagram
+	D_NATION {
+		CHAR NATION_CODE PK
+	}
+	D_REGION {
+		CHAR NATION_CODE PK,FK
+		CHAR REGION_CODE PK
+	}
+	D_BRANCH {
+		NUMBER BRANCH_NO PK
+	}
+	D_ORG {
+		NUMBER ORG_NO PK
+		NUMBER BRANCH_NO FK
+		NUMBER PRNT_ORG_NO FK
+	}
+	D_POS {
+		NUMBER POS_NO PK
+		NUMBER BRANCH_NO FK
+	}
+	D_JOB {
+		NUMBER JOB_NO PK
+		NUMBER BRANCH_NO FK
+	}
+	D_STAFF {
+		NUMBER STAFF_NO PK
+		NUMBER BRANCH_NO FK
+		NUMBER ORG_NO FK
+		NUMBER POS_NO FK
+		NUMBER JOB_NO FK
+		NUMBER PROC_STAFF_NO FK
+	}
+	D_SIGNUP_REQ {
+		NUMBER REQ_NO PK
+		NUMBER BRANCH_NO FK
+		NUMBER PROC_STAFF_NO FK
+	}
+	D_PERM {
+		VARCHAR2 PERM_CODE PK
+	}
+	D_STAFF_PERM {
+		NUMBER STAFF_NO PK,FK
+		VARCHAR2 PERM_CODE PK,FK
+		NUMBER PROC_STAFF_NO FK
+	}
+	D_BRANCH_ACT_HIST {
+		NUMBER HIST_NO PK
+		NUMBER BRANCH_NO FK
+		NUMBER PROC_STAFF_NO FK
+	}
+	D_LOCK {
+		VARCHAR2 LOCK_CODE PK
+	}
+
+	D_NATION ||--o{ D_REGION : "필수 · 소속 국가"
+	D_BRANCH ||..o{ D_ORG : "필수 · 소속 지점"
+	D_BRANCH ||..o{ D_POS : "필수 · 소속 지점"
+	D_BRANCH ||..o{ D_JOB : "필수 · 소속 지점"
+	D_BRANCH |o..o{ D_STAFF : "선택 · 조건부 필수"
+	D_BRANCH ||..o{ D_SIGNUP_REQ : "필수 · 신청 지점"
+	D_BRANCH ||..o{ D_BRANCH_ACT_HIST : "필수 · 변경 대상"
+	D_ORG |o..o{ D_ORG : "선택 · 상위 조직"
+	D_ORG |o..o{ D_STAFF : "선택 · 조건부 필수"
+	D_POS |o..o{ D_STAFF : "선택 · 지정 직책"
+	D_JOB |o..o{ D_STAFF : "선택 · 주직무"
+	D_STAFF ||--o{ D_STAFF_PERM : "필수 · 권한 보유자"
+	D_PERM ||--o{ D_STAFF_PERM : "필수 · 부여 권한"
+	D_STAFF ||..o{ D_STAFF_PERM : "필수 · 권한 부여자"
+	D_STAFF ||..o{ D_BRANCH_ACT_HIST : "필수 · 변경 처리자"
+	D_STAFF |o..o{ D_SIGNUP_REQ : "선택 · 반려 시 필수"
+	D_STAFF |o..o{ D_STAFF : "선택 · 최종 처리자"
