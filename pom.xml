@@ -219,6 +219,13 @@
 	<!-- [3] Build & Plugins (메이븐 빌드 및 컴파일 플러그인 설정)            -->
 	<!-- =================================================================== -->
 	<build>
+		<!-- 
+			- finalName:
+			  mvn package 시 생성되는 배포 아카이브(WAR) 파일명을 'dms.war'로 고정합니다.
+			  외부 톰캣 webapps 배포 시 Context-Path가 /dms로 자동 일치하도록 보장합니다.
+		-->
+		<finalName>dms</finalName>
+
 		<plugins>
 			<!-- 
 				- maven-compiler-plugin:

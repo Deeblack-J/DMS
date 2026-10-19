@@ -58,3 +58,7 @@ logs/
 .env
 .env.*
 *.local
+# 로컬 전용 DB 계정 분리 파일 (Git 유출 원천 차단)
+db.properties
+# 저장소 공유용 샘플 설정 파일 예외 허용
+!db.properties.example
