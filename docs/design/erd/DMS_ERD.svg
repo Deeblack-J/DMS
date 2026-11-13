@@ -73,16 +73,16 @@
 <!-- D_BRANCH&#45;&gt;D_STAFF -->
 <g id="edge5" class="edge">
 <title>D_BRANCH:e&#45;&gt;D_STAFF:w</title>
-<g id="a_edge5"><a xlink:title="선택 · 조건부 필수">
-<path fill="none" stroke="#9a6d30" stroke-width="1.15" stroke-dasharray="5,2" d="M336.85,-528.53C348.86,-554.07 379,-618.2 379,-618.2 379,-618.2 483.5,-760.2 483.5,-760.2 483.5,-760.2 815.5,-760.2 815.5,-760.2 815.5,-760.2 927.5,-647.2 927.5,-647.2 927.5,-647.2 952.58,-607.61 966.1,-586.27"/>
-<polygon fill="#9a6d30" stroke="#9a6d30" stroke-width="1.15" points="328.72,-520.63 335.96,-517.22 336.64,-518.67 329.4,-522.07 328.72,-520.63"/>
-<polyline fill="none" stroke="#9a6d30" stroke-width="1.15" points="332,-518.2 333.7,-521.82"/>
-<ellipse fill="none" stroke="#9a6d30" stroke-width="1.15" cx="335.31" cy="-525.24" rx="3.2" ry="3.2"/>
-<polygon fill="#9a6d30" stroke="#9a6d30" stroke-width="1.15" points="970.01,-580.08 977.34,-575.25 972.36,-576.38 974.09,-573.65 974.09,-573.65 974.09,-573.65 972.36,-576.38 971.25,-571.4 970.01,-580.08"/>
-<ellipse fill="none" stroke="#9a6d30" stroke-width="1.15" cx="967.24" cy="-584.46" rx="3.2" ry="3.2"/>
+<g id="a_edge5"><a xlink:title="필수 · 소속 지점">
+<path fill="none" stroke="#47647d" stroke-width="1.15" stroke-dasharray="5,2" d="M336.85,-528.53C348.86,-554.07 379,-618.2 379,-618.2 379,-618.2 483.5,-760.2 483.5,-760.2 483.5,-760.2 815.5,-760.2 815.5,-760.2 815.5,-760.2 927.5,-647.2 927.5,-647.2 927.5,-647.2 952.58,-607.61 966.1,-586.27"/>
+<polygon fill="#47647d" stroke="#47647d" stroke-width="1.15" points="328.72,-520.63 335.96,-517.22 336.64,-518.67 329.4,-522.07 328.72,-520.63"/>
+<polyline fill="none" stroke="#47647d" stroke-width="1.15" points="332,-518.2 333.7,-521.82"/>
+<polygon fill="#47647d" stroke="#47647d" stroke-width="1.15" points="331.91,-527.75 339.15,-524.35 339.83,-525.80 332.59,-529.20 331.91,-527.75"/>
+<polygon fill="#47647d" stroke="#47647d" stroke-width="1.15" points="970.01,-580.08 977.34,-575.25 972.36,-576.38 974.09,-573.65 974.09,-573.65 974.09,-573.65 972.36,-576.38 971.25,-571.4 970.01,-580.08"/>
+<ellipse fill="none" stroke="#47647d" stroke-width="1.15" cx="967.24" cy="-584.46" rx="3.2" ry="3.2"/>
 </a>
 </g>
-<text xml:space="preserve" text-anchor="middle" x="649.5" y="-763.2" font-family="Malgun Gothic" font-size="10.00" fill="#805719">선택 · 조건부 필수</text>
+<text xml:space="preserve" text-anchor="middle" x="649.5" y="-763.2" font-family="Malgun Gothic" font-size="10.00" fill="#47647d">필수 · 소속 지점</text>
 </g>
 <!-- D_BRANCH&#45;&gt;D_SIGNUP_REQ -->
 <g id="edge6" class="edge">
@@ -553,7 +553,7 @@
 </g>
 </g>
 <line x1="30" y1="1216" x2="1820" y2="1216" stroke="#d5dfe7"/>
-<text x="30" y="1246" font-family="Malgun Gothic, sans-serif" font-size="15" fill="#44546a">조건부 필수: 재직·휴직 일반 직원의 지점·조직, 반려(REJ) 요청의 처리자. 자세한 조건은 업무정책서 참조.</text>
+<text x="30" y="1246" font-family="Malgun Gothic, sans-serif" font-size="15" fill="#44546a">직원 소속 지점은 필수. 조직은 재직·휴직 일반 직원에게 필수이며 D1MSYS 시스템관리자는 NULL 허용. 반려 요청 처리자는 필수.</text>
 <text x="30" y="1276" font-family="Malgun Gothic, sans-serif" font-size="15" fill="#44546a">조직 상위 관계는 (BRANCH_NO, PRNT_ORG_NO) → (BRANCH_NO, ORG_NO) 복합 FK로 같은 지점만 허용.</text>
 <text x="30" y="1306" font-family="Malgun Gothic, sans-serif" font-size="15" fill="#44546a">지점ID의 국가·지역 구성은 업무 규칙이며 직접 FK가 없음. D_LOCK은 관계선 없이 사용하는 독립 테이블.</text>
 </svg>

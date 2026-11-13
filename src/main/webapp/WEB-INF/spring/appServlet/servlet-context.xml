@@ -50,8 +50,8 @@
 		  예시: 컨트롤러에서 return "login/loginForm"; 을 반환하면
 		        -> /WEB-INF/views/login/loginForm.jsp 파일로 포워딩(Forward)됩니다.
 		- 보안성 (/WEB-INF):
-		  JSP 파일들을 보안 폴더인 /WEB-INF 내부에 배치함으로써, 외부 사용자가 브라우저 주소창에 
-		  직접 'http://.../login.jsp'를 입력하여 내부 화면에 불법 접근하는 것을 원천 차단합니다.
+		  JSP 파일을 /WEB-INF 내부에 배치하여 브라우저에서 JSP 파일 경로로 직접 접근하는 것을 차단합니다.
+		  Controller 및 API의 로그인·권한 검증은 별도로 구현해야 합니다.
 	-->
 	<beans:bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
 		<beans:property name="prefix" value="/WEB-INF/views/" />
