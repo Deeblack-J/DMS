@@ -8,7 +8,9 @@
 
 ### 2.1 개발 환경 (Development)
 - **OS:** Windows 10/11
-- **IDE:** Eclipse 기반 STS4 (4.x)
+- **IDE:** Eclipse 기반 STS5 (Spring Tools for Eclipse 5.x)
+- **Workspace:** `C:\JAVAFS\workspace-m`
+- **프로젝트 경로:** `C:\JAVAFS\workspace-m\DMS`
 - **Language / JDK:** Java 17
 - **Framework:** Spring MVC Legacy (Spring Framework 5.3.x)
 - **Build Tool:** Maven (pom.xml)
@@ -30,7 +32,7 @@
 - **화면 해상도:** 1920x1080 (FHD) PC 환경 최적화
 
 ### 2.4 구현 상태
-- 기본 Spring XML·DB 설정과 STS4 프로젝트 구성을 준비한 상태. Java·JSP·JavaScript 업무 구현 파일은 아직 없음.
+- 기본 Spring XML·DB 설정과 STS5 프로젝트 구성을 준비한 상태. Java·JSP·JavaScript 업무 구현 파일은 아직 없음.
 - 화면·업무정책·로그인·세션 동작은 설계 기준이며 실제 기능 구현은 예정. 세션 설정·만료 안내·연장·권한 검증은 로그인 구현 단계에서 함께 진행.
 - 실제 DB 구축·SQL 실행은 이번 설계·정리 작업 범위에서 제외.
 

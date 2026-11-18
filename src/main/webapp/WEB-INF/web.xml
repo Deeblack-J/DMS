@@ -4,20 +4,26 @@
 	xmlns="http://xmlns.jcp.org/xml/ns/javaee"
 	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
 	version="4.0">
+<!--
+	웹 애플리케이션의 시작 및 요청 처리에 필요한 구성요소를 등록
+	- Listener : 웹 애플리케이션 시작, 종료 시 처리
+	- Filter : Servlet 호출 전후의 공통 처리
+	- Servlet : 요청 수신, 처리
+	** version="4.0" 은 Servlet 4.0 규격의 배포 서술자 사용을 의미
+-->
 
+
+	<!-- 웹 애플리케이션 표시 이름. 접속 경로(Context-Path)와는 별개 -->
 	<display-name>dms</display-name>
 
-	<!-- =================================================================== -->
-	<!-- [1] 최상위(Root) 스프링 컨테이너 설정 (비즈니스 로직 및 DB 영속성 계층) -->
-	<!-- =================================================================== -->
+<!-- =================================================================== -->
+<!-- [1] 공통 Spring 컨테이너 초기화											 -->
+<!-- =================================================================== -->
 	<!--
-		- context-param: 
-		  웹 애플리케이션 전체(전역)에서 공유할 파라미터를 선언합니다.
-		- contextConfigLocation: 
-		  톰캣이 시작될 때 ContextLoaderListener가 가장 먼저 읽어서 메모리에 띄울 스프링 설정 파일의 경로입니다.
-		- root-context.xml의 역할: 
-		  웹 화면(UI)과 무관하게 백엔드 전반에서 공유해야 하는 핵심 컴포넌트들을 등록합니다.
-		  (예: DB 커넥션 풀(DBCP2), MyBatis 매퍼 연동, 트랜잭션 관리자, 비즈니스 서비스(@Service) 계층 등)
+		- context-param : 웹 애플리케이션 전체(전역)에서 참조할 설정값 등록
+		- param-name : 설정값의 이름
+		- param-value : 설정값 
+		** contextConfigLocation은 ContextLoaderListener가 읽을 Spring 설정 파일의 경로를 지정하는 이름
 	-->
 	<context-param>
 		<param-name>contextConfigLocation</param-name>
@@ -25,27 +31,29 @@
 	</context-param>
 
 	<!--
-		- ContextLoaderListener:
-		  서블릿 컨테이너(Tomcat)가 최초 기동될 때 웹 애플리케이션의 시작 이벤트를 감지하여 실행됩니다.
-		  위의 'contextConfigLocation'에 지정된 root-context.xml을 로드하여 
-		  부모 컨테이너(Root WebApplicationContext)를 생성하고 메모리에 올립니다.
+		- 웹 애플리케이션 시작 시 ContextLoaderListener를 호출하여 root-context.xml 기반의 공통 Spring 컨테이너 생성
+		- root-context.xml에서 Service, DB 연결, MyBatis, 트랜잭션 등을 구성
+		- 이 컨테이너는 DispatcherServlet의 웹 컨테이너에서 참조하는 부모 역할
+		- 웹 애플리케이션 종료 시 공통 Spring 컨테이너 해제
 	-->
 	<listener>
 		<listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
 	</listener>
 
-
-	<!-- =================================================================== -->
-	<!-- [2] 공통 서블릿 필터 (요청/응답 한글 깨짐 방지 UTF-8 인코딩)           -->
-	<!-- =================================================================== -->
+<!-- =================================================================== -->
+<!-- [2] 요청, 응답 문자 인코딩										         -->
+<!-- =================================================================== -->
 	<!--
-		- CharacterEncodingFilter:
-		  브라우저에서 사용자가 폼(Form)을 통해 전송한 한글 데이터가 컨트롤러에 도달하기 전에 
-		  가장 먼저 가로채서 UTF-8 인코딩을 강제로 적용해 주는 필터입니다.
-		- forceEncoding=true:
-		  HTTP 요청(Request)뿐만 아니라 서버의 응답(Response) 헤더에도 항상 UTF-8 인코딩을 강제합니다.
-		- <url-pattern>/*</url-pattern>:
-		  애플리케이션으로 들어오는 모든 URL 요청에 대해 이 필터가 1순위로 실행되도록 지정합니다.
+		- filter-name : 필터를 식별하고 매핑할 이름
+		- filter-class : 사용할 필터 클래스
+		- init-param : 해당 필터에 전달할 초기 설정값
+		
+		CharacterEncodingFilter는 요청, 응답의 문자 인코딩을 설정하는 Spring 필터
+		- encoding : 적용할 문자 인코딩
+		- forceEncoding=true : 기존 지정 여부와 관계없이 요청, 응답에 인코딩 설정
+		
+		이후 JSP, 응답 처리 코드가 응답 인코딩을 다시 지정할 수 있음
+		소스 파일 자체의 저장 인코딩은 별도 관리
 	-->
 	<filter>
 		<filter-name>encodingFilter</filter-name>
@@ -59,27 +67,36 @@
 			<param-value>true</param-value>
 		</init-param>
 	</filter>
+	
+	<!--
+		filter-name으로 위에서 등록한 필터와 연결
+		/*는 웹 애플리케이션 내 모든 요청 경로를 적용 대상으로 지정
+		
+		dispatcher를 생략했으므로 기본 REQUEST 유형에 적용
+		필터가 여러 개라면 적용 순서는 필터 매핑 구성에 따라 결정
+	-->
 	<filter-mapping>
 		<filter-name>encodingFilter</filter-name>
 		<url-pattern>/*</url-pattern>
 	</filter-mapping>
 
-
-	<!-- =================================================================== -->
-	<!-- [3] 프론트 컨트롤러 (DispatcherServlet) 설정                        -->
-	<!-- =================================================================== -->
+<!-- =================================================================== -->
+<!-- [3] Spring MVC 요청 처리								                 -->
+<!-- =================================================================== -->
 	<!--
-		- DispatcherServlet:
-		  스프링 MVC의 핵심이자 '관문(Front Controller)' 역할을 하는 서블릿입니다.
-		  클라이언트의 모든 HTTP 요청을 1차로 접수한 뒤, URL에 알맞은 @Controller 핸들러로 요청을 위임(배분)합니다.
-		- contextConfigLocation:
-		  DispatcherServlet이 관리할 자식 컨테이너(웹 전용 컨텍스트) 설정 파일 경로입니다.
-		  이곳에서 컨트롤러(@Controller), JSP 뷰 리졸버(ViewResolver), 정적 리소스(/resources/**)를 설정합니다.
-		- load-on-startup=1:
-		  클라이언트의 첫 요청이 들어올 때까지 기다리지 않고, 톰캣 서버가 켜지는 즉시 서블릿을 메모리에 초기화하여 
-		  첫 방문 사용자의 접속 딜레이를 없애줍니다.
-		- url-pattern="/":
-		  루트 경로를 포함한 애플리케이션의 모든 요청을 DispatcherServlet이 접수하도록 매핑합니다.
+		- servlet-name : Servlet을 식별하고 매핑할 이름
+		- servlet-class : 사용할 Servlet 클래스
+		- init-param : 해당 Servlet에 전달할 초기 설정값
+		
+		DispatcherServlet은 Spring MVC의 요청 처리 진입점
+		요청에 맞는 Controller 또는 정적 리소스 처리기 등으로 연결
+		
+		여기의 contextConfigLocation은 DispatcherServlet 전용 설정
+		servlet-context.xml을 읽어 자식 Spring 컨테이너 생성
+		Controller, JSP 경로, 정적 리소스 등 웹 관련 구성을 담당
+		
+		Load-on-startup=1 은 첫 요청까지 기다리지 않고 웹 애플리케이션 시작 과정에서 Servlet을 초기화하도록 지정
+		0 이상의 값은 초기화 순서에 사용하며 작은 값이 우선
 	-->
 	<servlet>
 		<servlet-name>appServlet</servlet-name>
@@ -90,6 +107,14 @@
 		</init-param>
 		<load-on-startup>1</load-on-startup>
 	</servlet>
+	
+	<!--
+		servlet-name으로 위에서 등록한 DispatcherServlet과 연결
+		/는 더 구체적인 Servlet 매핑에 해당하지 않는 요청을 처리하는 기본 매핑
+		
+		Tomcat의 *.jsp 매핑 등은 별도로 적용될 수 있으므로 /*와 구분
+		접속경로 /dms 자체를 지정하는 설정은 아님
+	-->
 	<servlet-mapping>
 		<servlet-name>appServlet</servlet-name>
 		<url-pattern>/</url-pattern>
