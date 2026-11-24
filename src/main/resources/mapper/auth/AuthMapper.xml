@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 연결할 Mapper 인터페이스 -->
+<mapper namespace="com.dms.mapper.auth.AuthMapper">
+	<!-- 로그인 대상 계정 조회 -->
+	<select id="selectAccount" resultType="com.dms.dto.auth.AccountDTO">
+		SELECT
+			S.STAFF_NO,
+			S.STAFF_ID,
+			S.STAFF_PW AS STAFF_PW_HASH,
+			S.STAFF_NAME,
+			S.STAFF_STATUS,
+			S.ACTIVE_YN AS STAFF_ACTIVE_YN,
+			B.BRANCH_NO,
+			B.BRANCH_ID,
+			B.BRANCH_NAME,
+			B.ACTIVE_YN AS BRANCH_ACTIVE_YN
+		FROM
+			D_STAFF S
+		INNER JOIN
+			D_BRANCH B
+				ON S.BRANCH_NO = B.BRANCH_NO
+		WHERE
+			B.BRANCH_ID = #{branchId}
+			AND S.STAFF_ID = #{staffId}
+	</select>
+
+</mapper>

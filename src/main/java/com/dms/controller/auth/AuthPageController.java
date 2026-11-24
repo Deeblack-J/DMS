@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AuthPageController
 {
-	//최초 진입시 로그인 화면 표시
+	// 1. 최초 진입시 로그인 화면 표시(완)
 	@GetMapping("/")
 	public String loginPage()
 	{

@@ -4,6 +4,9 @@ $(function(){
 /* ============================================================ */
 	const loginForm = $("#loginForm");
 	
+	//지점ID 저장 체크 박스
+	const saveBranchId = $("#saveBranchId");
+	
 	const branchId = $("#branchId");	
 	const staffId = $("#staffId");	
 	const staffPw = $("#staffPw");	
@@ -15,6 +18,9 @@ $(function(){
 	
 	const vwMsg = $("#vwMsg");
 	const reqBtn = $("#reqBtn");
+	
+	//LocalStorage에서 사용할 저장 항목 이름
+	const branchIdStorageKey = "dms.savedBranchId";
 	
 	// 요청 처리 중 중복 제출 방지
 	let isSubmitting = false;
@@ -30,6 +36,7 @@ $(function(){
 			staffPw_Required : "비밀번호를 입력해주세요.",
 			credentials_Invalid : "지점ID, 아이디 또는 비밀번호를 확인해주세요.",
 			request_Failed : "로그인 요청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.",
+			access_Denied : "현재 접속이 제한된 계정 또는 지점입니다."
 		}	
 /* ============================================================ */	
 /* [2] Function                                                 */
@@ -71,6 +78,11 @@ $(function(){
 				staffPw.val("");
 				input = staffPw;
 				break;
+			case "access_Denied" :
+				msg = errorMsg.access_Denied;
+				staffPw.val("");
+				input = staffPw;
+				break;
 			default :
 				msg = errorMsg.request_Failed;
 				break;
@@ -80,6 +92,41 @@ $(function(){
 /* ============================================================ */	
 /* [3] Event                                             	    */
 /* ============================================================ */
+	// 저장된 지점ID 복원
+	// 로그인 실패로 돌아온 경우에는 서버가 전달한 입력값, 체크 상태 유지
+	if(!errorCode)
+	{
+		try
+		{
+			//저장된 값이 없으면 null 반환
+			const savedBranchId = localStorage.getItem(branchIdStorageKey);
+			if(savedBranchId != null && saveBranchId !== "")
+			{
+				if(branchId.val().trim() === "")
+				{
+					branchId.val(savedBranchId);
+					saveBranchId.prop("checked", true);
+				}
+			}
+		}
+		catch(e)
+		{
+			
+		}
+	}
+	saveBranchId.on("change", function(){
+		if(!saveBranchId.prop("checked"))
+		{
+			try
+			{
+				localStorage.removeItem(branchIdStorageKey);
+			}
+			catch(e)
+			{
+				showMsg("저장된 지점ID를 삭제하지 못했습니다. 브라우저 설정을 확인해주세요.");
+			}
+		}
+	});
 	//[3-1] 최초 입력 위치
 	if(branchId.val().trim() === "")
 	{
