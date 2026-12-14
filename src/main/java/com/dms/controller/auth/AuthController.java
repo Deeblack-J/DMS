@@ -112,9 +112,17 @@ public class AuthController
 					session.setAttribute("loginBranchId", account.getBranchId());
 					session.setAttribute("loginBranchName", account.getBranchName());
 					
+					//기본 세션 만료 시간
 					session.setMaxInactiveInterval(2 * 60 * 60);
 					
-					//[3-7] 로그인 성공
+					//메인 화면에서 로그인 성공 여부를 구분할 값
+					ra.addFlashAttribute("loginCompleted", true);
+					//지점ID 저장 체크 여부
+					ra.addFlashAttribute("rememberBranch", saveBranchId);
+					//인증에 성공한 계정의 지점ID
+					ra.addFlashAttribute("branchToRemember", account.getBranchId());
+					
+					//[3-7] 로그인 성공 메인화면으로 이동
 					return "redirect:/main";
 				}
 			}

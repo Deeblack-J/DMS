@@ -5,7 +5,7 @@ $(function(){
 	const loginForm = $("#loginForm");
 	
 	//지점ID 저장 체크 박스
-	const saveBranchId = $("#saveBranchId");
+	const rememberCheck = $("#saveBranchId");
 	
 	const branchId = $("#branchId");	
 	const staffId = $("#staffId");	
@@ -20,7 +20,7 @@ $(function(){
 	const reqBtn = $("#reqBtn");
 	
 	//LocalStorage에서 사용할 저장 항목 이름
-	const branchIdStorageKey = "dms.savedBranchId";
+	const storageKey = "savedBranchId";
 	
 	// 요청 처리 중 중복 제출 방지
 	let isSubmitting = false;
@@ -92,20 +92,20 @@ $(function(){
 /* ============================================================ */	
 /* [3] Event                                             	    */
 /* ============================================================ */
-	// 저장된 지점ID 복원
-	// 로그인 실패로 돌아온 경우에는 서버가 전달한 입력값, 체크 상태 유지
+	// [저장된 지점ID 복원]
+	// 로그인 실패로 돌아온 경우에는 서버가 전달한 입력값과 체크 상태를 유지
 	if(!errorCode)
 	{
 		try
 		{
 			//저장된 값이 없으면 null 반환
-			const savedBranchId = localStorage.getItem(branchIdStorageKey);
-			if(savedBranchId != null && saveBranchId !== "")
+			const storedBranchId = localStorage.getItem(storageKey);
+			if(storedBranchId != null && storedBranchId !== "")
 			{
 				if(branchId.val().trim() === "")
 				{
-					branchId.val(savedBranchId);
-					saveBranchId.prop("checked", true);
+					branchId.val(storedBranchId);
+					rememberCheck.prop("checked", true);
 				}
 			}
 		}
@@ -114,12 +114,12 @@ $(function(){
 			
 		}
 	}
-	saveBranchId.on("change", function(){
-		if(!saveBranchId.prop("checked"))
+	rememberCheck.on("change", function(){
+		if(!rememberCheck.prop("checked"))
 		{
 			try
 			{
-				localStorage.removeItem(branchIdStorageKey);
+				localStorage.removeItem(storageKey);
 			}
 			catch(e)
 			{
