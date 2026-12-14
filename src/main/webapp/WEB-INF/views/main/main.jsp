@@ -17,7 +17,7 @@
 <body>
 
 <!-- 로그인 성공시 전달받은 지점ID 저장 정보 -->
-<div id="loginStorageData" data-login-completed="${loginCompleted}" data-remember-branch="${rememberBranch}" data-branch-id="<c:out value='${branchToRemeber}'/>" hidden></div>
+<div id="loginStorageData" data-login-completed="${loginCompleted}" data-remember-branch="${rememberBranch}" data-branch-id="<c:out value='${branchToRemember}'/>" hidden></div>
 <div id="mainMsg"></div>
 
 <!-- 로그아웃 버튼 -->
